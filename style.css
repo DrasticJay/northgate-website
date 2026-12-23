@@ -539,3 +539,8 @@ mark{background:rgba(124,245,210,.22);color:var(--text);border-radius:3px}
 /* phone: the banner stays on one line */
 @media (max-width:520px){.topbar .arr{display:none}.topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:380px){.topbar{font-size:11px;letter-spacing:.04em}}
+/* "UI preview" labels for pictures that aren't in-game footage */
+.uiprev{display:inline-block;margin:10px 0 0;padding:5px 12px;border-radius:999px;border:1px solid rgba(126,245,207,.45);background:rgba(9,14,20,.8);color:var(--dim);font-size:13px}
+.uiprev.hero{position:absolute;right:24px;top:20px;z-index:2;margin:0}
+@media (max-width:720px){.uiprev.hero{top:10px;right:12px;font-size:12px}}
+.hero{position:relative}

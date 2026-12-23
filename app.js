@@ -109,7 +109,7 @@ const lastUpdate = p => { if (!onSale(p)) return ''; const c = (D.changelog || [
 const imgs = p => { if (p.d && p.d.covers && p.d.covers.length) return p.d.covers; const m = (p.media || []).map(x => x.url || x).filter(Boolean); return m.length ? m : [p.image].filter(Boolean); };
 const title = p => p.name.replace(/^Northgate\s+/i, '');
 const tagline = p => C.taglines[p.id] || p.d.headline || '';
-const free = p => Number(p.total_price) === 0;
+const free = p => p.total_price != null && Number(p.total_price) === 0;   // scripts with no price yet are not free
 // On sale only when its id is in config.js -> released. Everything else is "Coming soon".
 const onSale = p => !!p && !p.upcoming && (C.released || []).includes(p.id);
 const ver = p => (onSale(p) && p.d.version) || '';
@@ -467,7 +467,7 @@ function packBand() {
       <div class="ptx">
         ${eyebrow(!packLive ? 'Complete Pack · coming soon' : pack ? `Complete Pack · save ${money(save)}` : 'Complete Pack', 'gift')}
         <h2>Every Northgate script, <em>one checkout</em></h2>
-        <p class="lede">All ${packItems.length} paid scripts, built to work together. Robbery alarms reach your police, bought cars land in your garage, and staff can manage all of it from one panel.</p>
+        <p class="lede">Every paid Northgate script in one checkout. It goes on sale once the scripts in it are finished.</p>
         <ul class="pinc">${packItems.map(p => `<li><a href="#product-${p.id}">${ic(p.d.icon, 18, 1.9)}<span>${esc(title(p))}</span></a></li>`).join('')}</ul>
         <div class="pbuy">
           <div class="pp">${!packLive ? '<b class="soon">Coming soon</b>' : pack ? `<s>${money(full)}</s><b>${money(pack.total_price)}</b><span class="save">${Math.round(save / full * 100)}% off</span>` : `<b>${money(full)}</b><span class="dim">for all ${packItems.length}</span>`}</div>
@@ -498,15 +498,15 @@ function viewHome() {
   const newest = byId[(C.newest || {}).id] || list[0];
   return `
   <section class="hero">
-    ${C.heroVideo && !reduced ? `<div class="hvid" aria-hidden="true">${media((C.tiles || {})[7822914] || '', C.heroVideo)}</div>` : ''}
+    ${C.heroVideo && !reduced ? `<div class="hvid" aria-hidden="true">${media((C.tiles || {})[7822914] || '', C.heroVideo)}</div>` : C.heroImage ? `<div class="hvid" aria-hidden="true"><img src="${esc(C.heroImage)}" alt=""></div>${C.heroLabel ? `<span class="uiprev hero">${esc(C.heroLabel)}</span>` : ''}` : ''}
     <div class="wrap hin">
       <div class="htxt">
         <a class="pillnew" href="#product-${newest.id}"><b>${onSale(newest) ? 'New' : 'Coming soon'}</b> ${esc((C.newest || {}).text || newest.name)} ${ic('chev', 14, 2.4)}</a>
         <h1>Premium FiveM Scripts for QBCore, Qbox &amp; ESX <em>by Northgate</em></h1>
-        <p class="lede">Police, robberies, housing, mechanics and more. Set up in game, checked on the server, with 12 months of free updates through your Cfx.re account.</p>
+        <p class="lede">A UK-style police system first, then a builder, fuel, boosting and organisations, with more on the way. Checked on the server, with 12 months of free updates through your Cfx.re account.</p>
         <div class="btns"><a class="btn p lg" href="#home" data-jump="favs">Check the scripts ${ic('arrow', 18, 2.2)}</a>${hud ? `<a class="btn lg" href="#product-${hud.id}">Free HUD</a>` : ''}</div>
       </div>
-      ${C.heroVideo && !reduced ? '' : `<div class="hart" aria-hidden="true">
+      ${(C.heroVideo && !reduced) || C.heroImage ? '' : `<div class="hart" aria-hidden="true">
         <div class="glow"></div>
         <img class="s s1" src="${esc(T(7822918))}" alt=""><img class="s s2" src="${esc(T(7822917))}" alt=""><img class="s s0" src="${esc(T(7822914))}" alt="">
       </div>`}
@@ -515,7 +515,7 @@ function viewHome() {
       <div>${ic('crown', 26, 1.8)}<span><b>Premium scripts</b>Designed for serious roleplay servers and built to last.</span></div>
       <div>${ic('layers', 26, 1.8)}<span><b>Frameworks</b>QBCore, Qbox and ESX detected automatically. No editing to switch.</span></div>
       <div>${ic('headset', 26, 1.8)}<span><b>Real support</b>Help on Discord from the people who wrote the code.</span></div>
-      <div>${ic('settings', 26, 1.8)}<span><b>${totalSettings} settings</b>Owners change everything in game. No config files.</span></div>
+      <div>${ic('settings', 26, 1.8)}<span><b>Open config</b>Config, locales and bridges stay open for you to edit.</span></div>
     </div>
   </section>
   <div class="gline"></div>
@@ -532,8 +532,6 @@ function viewHome() {
   </section>
 
   ${spot(byId[7822914], 'POLICE', 'r', eyebrow('Flagship · Police', 'badge'), 'A full <em>MDT</em> for your police force')}
-  ${spot(byId[7822915], 'HEISTS', 'l', eyebrow('8 minigames', 'mask'), 'Robberies that take <em>real skill</em>')}
-  ${spot(byId[7822918], 'HOUSING', 'r', eyebrow('20 interiors · no MLOs', 'home'), 'Homes, furniture and a <em>real estate job</em>')}
 
   ${packBand()}
 
@@ -546,7 +544,7 @@ function viewHome() {
     <div>${eyebrow(onSale(hud) ? 'Start for free · £0' : 'Free HUD · coming soon', 'gift')}
       <h2><em>Free FiveM HUD</em> from the people who made it</h2>
       <p class="lede">${esc(hud.d.intro)}</p>
-      <div class="btns">${addBtn(hud, 'btn p lg', 'Get it free')}<a class="btn lg" href="#product-${hud.id}">What it does</a></div>
+      <div class="btns">${addBtn(hud, 'btn p lg', 'Get it free')}<a class="btn lg" href="#product-${hud.id}">More about it</a></div>
       <div class="trio"><div><b>Delivered through Cfx.re</b><span>${onSale(hud) ? 'Claim it at £0 and download it from Granted Assets.' : 'When it\'s out, claim it and download it from Granted Assets.'}</span></div><div><b>Open configuration</b><span>Escrow protects the core, the config stays open.</span></div><div><b>12 months of updates</b><span>Same docs and updates as the paid scripts.</span></div></div>
     </div>
     <a class="splitpic" href="#product-${hud.id}"><img src="${esc(cover(hud))}" alt="${esc(hud.name)}"></a>
@@ -557,7 +555,7 @@ function viewHome() {
       <div class="fpic"><img id="fimg" src="${esc((C.tiles || {})[list[0].id] || cover(list[0]))}" alt=""></div>
       <div class="flist">${eyebrow('Every script', 'list')}
         <h2>Everything your <em>city</em> runs on</h2>
-        <p class="lede">Each script works alone. Run more than one and they talk to each other: robbery alarms reach the police, bought cars go to your garage, workshop vans come with keys.</p>
+        <p class="lede">Each script works alone. Where two scripts work together, their pages say so: Fuel and Boosting send calls to Police, and Boosting works with Organisations.</p>
         <ol>${list.map((p, i) => `<li><a href="#product-${p.id}" data-pic="${esc((C.tiles || {})[p.id] || cover(p))}"${i ? '' : ' class="on"'}><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(title(p))}</b><span class="t">${esc(tagline(p))}</span>${ic('arrow', 16, 2)}</a></li>`).join('')}</ol>
       </div>
     </div>
@@ -566,10 +564,10 @@ function viewHome() {
   <section class="sec wrap">
     ${chead(eyebrow('How it works', 'bolt'), 'From checkout to <em>in game</em>', 'About ten minutes, start to finish.')}
     <ol class="steps">
-      <li><span class="ib">${ic('bag', 20, 2)}</span><h3>Pick your scripts</h3><p>Add what you want to the cart. The HUD is free.</p></li>
+      <li><span class="ib">${ic('bag', 20, 2)}</span><h3>Pick your scripts</h3><p>Add what you want to the cart.</p></li>
       <li><span class="ib">${ic('lock', 20, 2)}</span><h3>Sign in and pay</h3><p>Log in with Cfx.re, then pay on Tebex by card, PayPal and more.</p></li>
       <li><span class="ib">${ic('download', 20, 2)}</span><h3>Download</h3><p>Your scripts appear in the Cfx.re Portal under Granted Assets.</p></li>
-      <li><span class="ib">${ic('play', 20, 2)}</span><h3>Play</h3><p>Drop in resources, add one line to server.cfg, set the rest up in game.</p></li>
+      <li><span class="ib">${ic('play', 20, 2)}</span><h3>Play</h3><p>Drop in resources, add one line to server.cfg, then follow the install steps on the script's page.</p></li>
     </ol>
   </section>
 
@@ -609,15 +607,16 @@ function has(p, group, val) {
 }
 const yes = '<span class="yes" title="Supported">●</span>', no = '<span class="no" title="Not supported">–</span>';
 function matrix(groups) {
+  const cp = products.filter(p => p.d.compat);   // only finished scripts have a compatibility list
   const gs = groups || Object.keys(COMPAT_ROWS);
   if (gs.length === 1) {
     const cols = COMPAT_ROWS[gs[0]];
     return `<div class="matrix"><table><thead><tr><th>Script</th>${cols.map(c => `<th>${esc(c)}</th>`).join('')}<th>Settings</th><th>Version</th></tr></thead><tbody>
-      ${products.map(p => `<tr><td><a href="#product-${p.id}">${esc(title(p))}</a></td>${cols.map(c => `<td>${has(p, gs[0], c) ? yes : no}</td>`).join('')}<td>${settingsCount(p) || '–'}</td><td>${esc(ver(p) || '–')}</td></tr>`).join('')}
+      ${cp.map(p => `<tr><td><a href="#product-${p.id}">${esc(title(p))}</a></td>${cols.map(c => `<td>${has(p, gs[0], c) ? yes : no}</td>`).join('')}<td>${settingsCount(p) || '–'}</td><td>${esc(ver(p) || '–')}</td></tr>`).join('')}
     </tbody></table></div>`;
   }
-  return `<div class="matrix"><table><thead><tr><th>Works with</th>${products.map(p => `<th><a href="#product-${p.id}">${esc(title(p))}</a></th>`).join('')}</tr></thead><tbody>
-    ${gs.map(g => `<tr class="grp"><td colspan="${products.length + 1}">${esc(g)}</td></tr>` + COMPAT_ROWS[g].map(v => `<tr><td>${esc(v)}</td>${products.map(p => `<td>${has(p, g, v) ? yes : no}</td>`).join('')}</tr>`).join('')).join('')}
+  return `<div class="matrix"><table><thead><tr><th>Works with</th>${cp.map(p => `<th><a href="#product-${p.id}">${esc(title(p))}</a></th>`).join('')}</tr></thead><tbody>
+    ${gs.map(g => `<tr class="grp"><td colspan="${cp.length + 1}">${esc(g)}</td></tr>` + COMPAT_ROWS[g].map(v => `<tr><td>${esc(v)}</td>${cp.map(p => `<td>${has(p, g, v) ? yes : no}</td>`).join('')}</tr>`).join('')).join('')}
   </tbody></table></div>`;
 }
 
@@ -633,7 +632,7 @@ function viewStore(group) {
   if (S.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
   return `<div class="wrap page">
     <h1 class="disp">${g ? esc(g.label) : 'All scripts'}</h1>
-    <p class="lede">${g ? esc(C.groupText[group] || '') : `${products.length} scripts for QBCore, Qbox and ESX. Every one is set up in game and checked on the server.`}</p>
+    <p class="lede">${g ? esc(C.groupText[group] || '') : `${products.length} scripts for QBCore, Qbox and ESX.${products.some(onSale) ? '' : ' None are on sale yet: each one goes on sale once it\'s finished.'}`}</p>
     <div class="toolbar">
       <nav class="chips" aria-label="Categories"><a class="chip${!g ? ' on' : ''}" href="#store">All <small>${products.length}</small></a>
       ${Object.entries(C.groups).map(([k, v]) => `<a class="chip${group === k ? ' on' : ''}" href="#store-${k}">${esc(v.label)} <small>${products.filter(p => groupOf(p) === k).length}</small></a>`).join('')}</nav>
@@ -651,36 +650,11 @@ function code(label, txt) {
   return `<div class="codeb"><div class="hd"><span>${esc(label)}</span><button class="txtbtn" data-copy="${esc(txt)}">Copy</button></div><pre>${esc(txt)}</pre></div>`;
 }
 const shotsOf = id => { const s = (C.shots || {})[id]; return s ? Array.from({ length: s[1] }, (_, i) => `assets/shots/${s[0]}-${i + 1}.jpg`) : []; };
-function viewProduct(id) {
-  const p = byId[id];
-  if (!p) return `<div class="wrap page"><h1 class="disp">Script not found</h1><p class="lede">That link doesn't match a script in the store. <a class="mint" href="#store">See all scripts</a></p></div>`;
-  const d = p.d, pics = imgs(p);
+// the long product page sections (only for scripts that are finished)
+function productDetail(p, d) {
   const secs = [['features', 'Features'], ['commands', 'Commands'], d.settings ? ['settings', 'Settings'] : null, ['compat', 'Compatibility'], ['install', 'Install'], onSale(p) && (D.changelog || []).some(c => c[1] === p.id) ? ['changes', 'Updates'] : null, d.dev ? ['dev', 'For developers'] : null, d.security ? ['security', 'Security'] : null, ['faq', 'FAQ']].filter(Boolean);
   const related = (d.links || []).map(l => [byId[l[0]], l[1]]).filter(x => x[0]);
   return `
-  <div class="wrap phead">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span>/</span><a href="#store-${groupOf(p)}">${esc(catLabel(groupOf(p)))}</a><span>/</span><b>${esc(title(p))}</b></nav>
-    <div class="ptop">
-      <div class="pgal">
-        ${vidOf(p.id) ? `<div class="main vid"><video autoplay muted loop playsinline controls preload="metadata" poster="${esc(posterOf(vidOf(p.id)))}"><source src="${esc(vidOf(p.id))}" type="video/mp4"></video></div>` : ''}
-        <button class="${vidOf(p.id) ? '' : 'main'}" data-zoom="${esc(cover(p))}" aria-label="View picture larger"><img src="${esc(cover(p))}" alt="${esc(p.name)}"></button>
-        ${(C.tiles || {})[p.id] ? `<button data-zoom="${esc(C.tiles[p.id])}" aria-label="View in-game screenshot"><img src="${esc(C.tiles[p.id])}" alt="${esc(p.name)} in game"></button>` : ''}
-        ${shotsOf(p.id).length ? `<div class="shots">${shotsOf(p.id).map((s, i) => `<button data-zoom="${esc(s)}" aria-label="Screenshot ${i + 1}"><img src="${esc(s)}" alt="${esc(p.name)} screenshot ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}
-      </div>
-      <div class="pinfo">
-        <div class="tags">${tags(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>
-        <h1>${esc(p.name)}</h1><p class="hl">${esc(d.headline || '')}</p>
-        <p class="lede">${esc(d.intro || '')}</p>
-        <div class="buybox">
-          <div class="pr">${price(p)}<small>${!onSale(p) ? 'Not on sale yet. Join the Discord to hear when it\'s out.' : free(p) ? 'Free, with 12 months of free updates' : 'One payment, no subscription, 12 months of free updates' + (Number(p.sales_tax) > 0 ? `. Includes ${money(p.sales_tax)} VAT` : '')}</small></div>
-          <div class="btns">${addBtn(p, 'btn p lg', `${ic('bag', 18, 2)} Add to cart`)}${onSale(p) ? `<button class="btn lg" data-buy="${p.id}">Buy now</button>` : `<a class="btn lg" href="${DISCORD}" target="_blank" rel="noopener noreferrer">Get notified on Discord</a>`}</div>
-        </div>
-        <dl class="meta"><div><dt>Version</dt><dd>${esc(ver(p) || '–')}</dd></div><div><dt>Frameworks</dt><dd>${esc((d.frameworks || []).join(', '))}</dd></div>${d.settings ? `<div><dt>In-game settings</dt><dd>${settingsCount(p) || '–'}</dd></div>` : ''}<div><dt>Last updated</dt><dd>${lastUpdate(p) ? fmtDate(lastUpdate(p)) : '–'}</dd></div><div><dt>Delivery</dt><dd>Instant, Cfx.re</dd></div></dl>
-        ${inPack(p.id) && onSale(pack) ? `<a class="packnote" href="#product-${pack.id}">${ic('gift', 18, 1.9)}<span>Also in the <b>Complete Pack</b>: all ${packItems.length} paid scripts for ${money(pack.total_price)}</span>${ic('chev', 14, 2.4)}</a>` : ''}
-      </div>
-    </div>
-  </div>
-  <div class="wrap pbody">
     ${d.stats ? `<div class="pstats">${d.stats.map(s => `<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>` : ''}
     <section class="psec"><h2 class="disp">What makes it different</h2>
       <div class="hgrid">${(d.highlights || []).map(h => `<div><h3>${esc(h[0])}</h3><p>${esc(h[1])}</p></div>`).join('')}</div>
@@ -712,64 +686,99 @@ function viewProduct(id) {
     ${onSale(p) && (D.changelog || []).some(c => c[1] === p.id) ? `<section class="psec" id="s-changes"><h2 class="disp">Updates</h2>${changes(D.changelog.filter(c => c[1] === p.id), false)}<p class="small"><a class="mint" href="#changelog">Every update to every script</a></p></section>` : ''}
     ${d.dev ? `<section class="psec" id="s-dev"><h2 class="disp">Exports for your scripts</h2><div class="${d.dev.server && d.dev.client ? 'two' : ''}">${d.dev.server ? code('Server', d.dev.server) : ''}${d.dev.client ? code('Client', d.dev.client) : ''}</div></section>` : ''}
     ${d.security ? `<section class="psec" id="s-security"><h2 class="disp">Checked on the server</h2><ul class="ticks cols">${d.security.map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>` : ''}
-    <section class="psec" id="s-faq"><h2 class="disp">Questions about ${esc(title(p))}</h2><div class="faq">${(d.faq || []).map(faqItem).join('')}${FAQ.filter(q => d.settings || !/config files/i.test(q[0])).slice(0, 3).map(faqItem).join('')}</div></section>
-    <section class="psec"><h2 class="disp">Pairs well with</h2>
-      <div class="grid three">${(related.length ? related.map(r => r[0]) : products.filter(x => x.id !== p.id).slice(0, 3)).slice(0, 3).map(x => card(x)).join('')}</div>
+    <section class="psec" id="s-faq"><h2 class="disp">Questions about ${esc(title(p))}</h2><div class="faq">${(d.faq || []).map(faqItem).join('')}${FAQ.filter(q => d.settings || !/config files/i.test(q[0])).slice(0, 3).map(faqItem).join('')}</div></section>`;
+}
+function viewProduct(id) {
+  const p = byId[id];
+  if (!p) return `<div class="wrap page"><h1 class="disp">Script not found</h1><p class="lede">That link doesn't match a script in the store. <a class="mint" href="#store">See all scripts</a></p></div>`;
+  const d = p.d, pics = imgs(p);
+  const secs = [['features', 'Features'], ['commands', 'Commands'], d.settings ? ['settings', 'Settings'] : null, ['compat', 'Compatibility'], ['install', 'Install'], onSale(p) && (D.changelog || []).some(c => c[1] === p.id) ? ['changes', 'Updates'] : null, d.dev ? ['dev', 'For developers'] : null, d.security ? ['security', 'Security'] : null, ['faq', 'FAQ']].filter(Boolean);
+  const related = (d.links || []).map(l => [byId[l[0]], l[1]]).filter(x => x[0]);
+  return `
+  <div class="wrap phead">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span>/</span><a href="#store-${groupOf(p)}">${esc(catLabel(groupOf(p)))}</a><span>/</span><b>${esc(title(p))}</b></nav>
+    <div class="ptop">
+      <div class="pgal">
+        ${vidOf(p.id) ? `<div class="main vid"><video autoplay muted loop playsinline controls preload="metadata" poster="${esc(posterOf(vidOf(p.id)))}"><source src="${esc(vidOf(p.id))}" type="video/mp4"></video></div>` : ''}
+        <button class="${vidOf(p.id) ? '' : 'main'}" data-zoom="${esc(cover(p))}" aria-label="View picture larger"><img src="${esc(cover(p))}" alt="${esc(p.name)}"></button>
+        ${(C.tiles || {})[p.id] ? `<button data-zoom="${esc(C.tiles[p.id])}" aria-label="View in-game screenshot"><img src="${esc(C.tiles[p.id])}" alt="${esc(p.name)} in game"></button>` : ''}
+        ${shotsOf(p.id).length ? `<div class="shots">${shotsOf(p.id).map((s, i) => `<button data-zoom="${esc(s)}" aria-label="Screenshot ${i + 1}"><img src="${esc(s)}" alt="${esc(p.name)} screenshot ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}
+        ${(C.uiPreview || {})[p.id] ? `<p class="uiprev">${esc(C.uiPreview[p.id])}</p>` : ''}
+      </div>
+      <div class="pinfo">
+        <div class="tags">${tags(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        <h1>${esc(p.name)}</h1><p class="hl">${esc(d.headline || '')}</p>
+        <p class="lede">${esc(d.intro || '')}</p>
+        <div class="buybox">
+          <div class="pr">${price(p)}<small>${!onSale(p) ? 'Not on sale yet. Join the Discord to hear when it\'s out.' : free(p) ? 'Free, with 12 months of free updates' : 'One payment, no subscription, 12 months of free updates' + (Number(p.sales_tax) > 0 ? `. Includes ${money(p.sales_tax)} VAT` : '')}</small></div>
+          <div class="btns">${addBtn(p, 'btn p lg', `${ic('bag', 18, 2)} Add to cart`)}${onSale(p) ? `<button class="btn lg" data-buy="${p.id}">Buy now</button>` : `<a class="btn lg" href="${DISCORD}" target="_blank" rel="noopener noreferrer">Get notified on Discord</a>`}</div>
+        </div>
+        <dl class="meta"><div><dt>Version</dt><dd>${esc(ver(p) || '–')}</dd></div><div><dt>Frameworks</dt><dd>${esc((d.frameworks || []).join(', '))}</dd></div>${d.settings ? `<div><dt>In-game settings</dt><dd>${settingsCount(p) || '–'}</dd></div>` : ''}<div><dt>Last updated</dt><dd>${lastUpdate(p) ? fmtDate(lastUpdate(p)) : '–'}</dd></div><div><dt>Delivery</dt><dd>Instant, Cfx.re</dd></div></dl>
+        ${inPack(p.id) && onSale(pack) ? `<a class="packnote" href="#product-${pack.id}">${ic('gift', 18, 1.9)}<span>Also in the <b>Complete Pack</b>: all ${packItems.length} paid scripts for ${money(pack.total_price)}</span>${ic('chev', 14, 2.4)}</a>` : ''}
+      </div>
+    </div>
+  </div>
+  <div class="wrap pbody">
+    ${d.features ? productDetail(p, d) : `    <section class="psec"><h2 class="disp">Coming soon</h2>
+      <p class="lede">${p.upcoming ? `${esc(title(p))} is finished but not released yet. The full feature list, install steps and screenshots come with the release.` : `${esc(title(p))} isn't finished yet, so there's no feature list here.`} Join the Discord to hear when it's out.</p>
     </section>
+`}
+    ${related.length || d.features ? `<section class="psec"><h2 class="disp">${related.length ? 'Works with' : 'Pairs well with'}</h2>
+      <div class="grid three">${(related.length ? related.map(r => r[0]) : products.filter(x => x.id !== p.id && !x.d.soon).slice(0, 3)).slice(0, 3).map(x => card(x)).join('')}</div>
+      ${related.length ? `<ul class="ticks">${related.map(r => `<li>${esc(r[1])}</li>`).join('')}</ul>` : ''}
+    </section>` : ''}
   </div>${cta()}`;
 }
 
 // ------------------------------------------------------------------ other pages
 const FAQ = [
   ['How do I get my scripts after buying?', 'At checkout you sign in with Cfx.re. Straight after payment the scripts appear in the Cfx.re Portal under Granted Assets, ready to download.'],
-  ['Which frameworks are supported?', 'QBCore, Qbox and ESX, detected automatically. The HUD and Staff Panel also run standalone, and the Staff Panel supports ox_core and ND_Core.'],
-  ['Do I need to edit config files?', 'No. Owners change settings in game, and locations are placed in game by walking to them. config.lua is still there if you prefer it.'],
+  ['Which frameworks are supported?', 'QBCore, Qbox and ESX, detected automatically. Each script page lists exactly what it supports.'],
+  ['Do I need to edit config files?', 'It depends on the script. Each script page says how it is set up. Config, language files and bridges always stay open.'],
   ['Are updates free?', 'Yes, for 12 months from the date you buy. Updates arrive through your Cfx.re account at no extra cost. After that, the version you have keeps working.'],
   ['Are the scripts encrypted?', 'The core is protected with FiveM Escrow. Config, language files and the framework bridge are open so you can adjust them.'],
   ['Can I use them on more than one server?', 'Escrowed assets run on servers using a license key from the Cfx.re account that owns them. Ask us on Discord about your setup.'],
-  ['Do I need MLOs?', 'No. Everything works on the base map. Housing and Robberies use GTA\'s own interiors.'],
-  ['Will it work with my inventory or banking script?', 'The popular ones are supported out of the box. See the compatibility chart, or ask us before buying.'],
+  ['Do I need MLOs?', 'Each script page lists what it needs. Northgate Police works on the base map.'],
+  ['Will it work with my inventory or banking script?', 'Each script page lists what it works with, and so does the compatibility chart. Ask us before buying if yours isn\'t there.'],
   ['How do I get help?', 'Join our Discord and open a ticket. We help with setup, bugs and questions.'],
-  ['Can I get a refund?', 'Scripts are digital and delivered instantly, so purchases are generally final. Payments are run by Tebex. If something isn\'t right, talk to us on Discord first and we\'ll sort it.'],
+  ['Can I get a refund?', 'See our <a class="mint" href="#refunds">Refund policy</a>. Refunds are handled by Tebex, and we\'ll help if a script doesn\'t work as described and we can\'t fix it.'],
 ];
 const faqItem = ([q, a]) => `<details><summary>${esc(q)}</summary><p>${a.includes('<') ? a : esc(a)}</p></details>`;
 
 const viewCompat = () => `<div class="wrap page"><h1 class="disp">Compatibility</h1>
-  <p class="lede">What each script works with out of the box. Anything missing can usually be added in the open bridge files. Not sure? Ask us on Discord.</p>
+  <p class="lede">What each finished script works with out of the box. Anything missing can usually be added in the open bridge files. Scripts that are coming soon are added here once they're finished. Not sure? Ask us on Discord.</p>
   <h2 class="disp sm">By framework</h2>${matrix(['Framework'])}
   <h2 class="disp sm">Everything else</h2>${matrix()}</div>${cta()}`;
 
 function viewDocs() {
-  const nav = [['start', 'Getting started'], ['owner', 'Owner access'], ['order', 'Start order'], ['portal', 'Downloading'], ...products.map(p => ['p' + p.id, title(p)]), ['trouble', 'Troubleshooting']];
+  const done = products.filter(p => !p.d.soon && p.d.install), soon = products.filter(p => !done.includes(p));
+  const nav = [['start', 'Getting started'], ['order', 'Start order'], ['portal', 'Downloading'], ...done.map(p => ['p' + p.id, title(p)]), soon.length ? ['soon', 'Coming soon'] : null, ['trouble', 'Troubleshooting']].filter(Boolean);
   return `<div class="wrap page"><h1 class="disp">Docs and install</h1>
-    <p class="lede">How to install and set up each script. The full guide also comes inside each download as README.md.</p>
+    <p class="lede">How to install and set up each finished script. The full guide also comes inside each download as README.md.</p>
     <div class="doclayout"><nav class="toc" aria-label="Docs">${nav.map(n => `<a href="#docs" data-jump="${n[0]}">${esc(n[1])}</a>`).join('')}</nav>
     <div class="doc">
       <h2 id="s-start">Getting started</h2>
-      <p>Every Northgate script works the same way: put the folder in <code>resources</code>, add <code>ensure</code> after your framework, start the server, then set everything up in game. Database tables are created for you.</p>
-      <h2 id="s-owner">Owner access</h2>
-      <p>One line in <code>server.cfg</code> lets you open the in-game settings of every Northgate script:</p>${code('server.cfg', D.ownerAce)}
-      <p class="note">To find your Discord ID, turn on Developer Mode in Discord, then right-click your name and choose Copy User ID. The server console can always open the settings too.</p>
+      <p>Every Northgate script installs the same way: put the folder in <code>resources</code>, add <code>ensure</code> after your framework, and start the server. Database tables are created for you. Each script's own steps are below.</p>
       <h2 id="s-order">Start order</h2>
-      <p>Start your framework, database and inventory first, then the Northgate scripts. Scripts that use each other go after the one they use, for example Robberies after Police.</p>
-      ${code('server.cfg', 'ensure oxmysql\nensure ox_lib\nensure qbx_core        # or qb-core / es_extended\nensure ox_inventory\n\nensure ng_hud\nensure ng_admin\nensure ng_keys\nensure ng_garages\nensure ng_vehicleshop\nensure ng_police\nensure ng_robberies\nensure ng_mechanic\nensure ng_housing')}
+      <p>Start ox_lib, your database, framework and inventory first, then the Northgate scripts.</p>
+      ${code('server.cfg', 'ensure ox_lib\nensure oxmysql\nensure qbx_core        # or qb-core / es_extended\nensure ox_inventory    # if you use one\n\n' + done.map(p => 'ensure ' + (p.d.resource || 'ng_script')).join('\n'))}
       <h2 id="s-portal">Downloading your scripts</h2>
-      <ol><li>Go to <a class="mint" href="https://portal.cfx.re/assets/granted-assets" target="_blank" rel="noopener noreferrer">the Cfx.re Portal, Granted Assets</a>.</li><li>Download the latest version of each script.</li><li>Your server must use a license key from the <b>same Cfx.re account</b>, otherwise the protected files won't load.</li></ol>
-      ${products.map(p => `<h2 id="s-p${p.id}">${esc(p.name)}</h2>
+      <ol><li>Go to <a class="mint" href="https://portal.cfx.re/assets/granted-assets" target="_blank" rel="noopener noreferrer">the Cfx.re Portal, Granted Assets</a>.</li><li>Download the latest version of each script.</li><li>Your server must use a license key from the <b>same Cfx.re account</b>, otherwise the protected files won't start.</li></ol>
+      ${done.map(p => `<h2 id="s-p${p.id}">${esc(p.name)}</h2>
         <p>${esc(p.d.intro || '')}</p><h3>Install</h3><ol>${(p.d.install || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
         ${p.d.requires ? `<h3>Requirements</h3><ul>${p.d.requires.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
-        <h3>Commands</h3><ul>${(p.d.commands || []).map(c => `<li><code>${esc(c[0])}</code>${c[1] ? ` (<kbd>${esc(c[1])}</kbd>)` : ''}: ${esc(c[2])}</li>`).join('')}</ul>
+        ${(p.d.commands || []).length ? `<h3>Commands</h3><ul>${p.d.commands.map(c => `<li><code>${esc(c[0])}</code>${c[1] ? ` (<kbd>${esc(c[1])}</kbd>)` : ''}: ${esc(c[2])}</li>`).join('')}</ul>` : ''}
         <p><a class="mint" href="#product-${p.id}">Everything about ${esc(title(p))}</a></p>`).join('')}
+      ${soon.length ? `<h2 id="s-soon">Coming soon</h2><p>Install guides for these are added when each one is finished: ${soon.map(p => `<a class="mint" href="#product-${p.id}">${esc(title(p))}</a>`).join(', ')}.</p>` : ''}
       <h2 id="s-trouble">Troubleshooting</h2>${TROUBLE.map(t => `<h3>${esc(t[0])}</h3><p>${t[1]}</p>`).join('')}
     </div></div></div>`;
 }
 const TROUBLE = [
   ['"You lack the required entitlement", or the script won\'t start', 'Your server\'s license key must come from the same Cfx.re account that bought the script. Check the key in your server settings or txAdmin, and that the script is under Granted Assets for that account.'],
-  ['Nothing happens in game', 'Make sure the script starts <b>after</b> your framework, oxmysql and inventory in <code>server.cfg</code>, and look for red errors in the server console when it starts.'],
-  ['I can\'t open the settings menu', 'Add the <code>northgate.owner</code> ace for your Discord ID (see Owner access), restart, and try again. The server console can also run <code>&lt;resource&gt;_settings</code>.'],
-  ['Locations are in the wrong place on my map', 'Use the script\'s admin menu (for example /policeadmin, /mechanicadmin or /garageadmin) to walk to each spot and set it. Custom MLOs often sit on top of the default spots.'],
-  ['Two scripts are doing the same thing', 'Stop the old script (for example qb-garages, qb-vehicleshop, qb-hud or another keys script). Only one of each should run.'],
-  ['The Luxury Autos interior is missing', 'It needs game build 2699 or newer: add <code>sv_enforceGameBuild 2699</code> to server.cfg.'],
+  ['Nothing happens in game', 'Make sure the script starts <b>after</b> ox_lib, oxmysql, your framework and inventory in <code>server.cfg</code>, and look for red errors in the server console when it starts.'],
+  ['Locations are in the wrong place on my map', 'Set your own locations in the script\'s open config file. Custom MLOs often sit on top of the default spots.'],
+  ['Two scripts are doing the same thing', 'Stop the old script that does the same job. Only one of each should run.'],
+  ['Northgate Police: the MDT won\'t open', 'You must be hired as an officer and on duty (<code>/duty</code>). Admins hire the first officers from the Command page; see the Police install steps.'],
 ];
 
 const viewSupport = () => `<div class="wrap page"><h1 class="disp">Support</h1>
@@ -777,7 +786,7 @@ const viewSupport = () => `<div class="wrap page"><h1 class="disp">Support</h1>
   <div class="facts three">
     <div>${ic('chat', 26)}<h3>Open a ticket</h3><p>Join the Discord and open a ticket. Tell us the script, your framework and any console errors.</p><a class="btn p sm" href="${DISCORD}" target="_blank" rel="noopener noreferrer">Open Discord</a></div>
     <div>${ic('bag', 26)}<h3>Find your purchase</h3><p>Everything you've bought is in the Cfx.re Portal under Granted Assets, on the account you signed in with at checkout.</p><a class="btn ghost sm" href="https://portal.cfx.re/assets/granted-assets" target="_blank" rel="noopener noreferrer">Open the Cfx.re Portal</a></div>
-    <div>${ic('settings', 26)}<h3>Read the docs</h3><p>Install steps, start order, commands and owner access for every script, in one place.</p><a class="btn ghost sm" href="#docs">Open the docs</a></div>
+    <div>${ic('settings', 26)}<h3>Read the docs</h3><p>Install steps, start order and commands for every finished script, in one place.</p><a class="btn ghost sm" href="#docs">Open the docs</a></div>
   </div>
   <h2 class="disp sm">Common problems</h2><div class="faq">${TROUBLE.map(faqItem).join('')}</div>
   <h2 class="disp sm">What to send us</h2>

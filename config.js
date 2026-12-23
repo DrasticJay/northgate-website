@@ -29,10 +29,10 @@ window.NG_CONFIG = {
   spotlight: 7822914,
   // Text under each store group's title
   groupText: {
-    jobs: 'Jobs that run like real departments and businesses: police and mechanics, with management, funds and staff.',
-    crime: 'Robberies across the whole map, built so police get a fair chance and nobody can cheat the payout.',
-    vehicles: 'Everything to do with cars: buying them, parking them, and locking (or stealing) them.',
-    server: 'Tools that run your server: the staff panel, the free HUD and housing.',
+    jobs: 'Jobs for your server: Northgate Police and Fuel, with more on the way.',
+    crime: 'Crime for your server: Boosting and Organisations, with more on the way.',
+    vehicles: 'Vehicle scripts, coming soon.',
+    server: 'Tools that run your server, starting with Northgate Builder.',
   },
   // The "NEW" badge in the hero
   newest: { id: 7822914, text: 'Northgate Police with a full MDT' },
@@ -45,15 +45,15 @@ window.NG_CONFIG = {
   },
   // Short line under each product name on cards (falls back to the first sentence of the description)
   taglines: {
-    7814841: 'Status icons, speedometers and a death screen',
-    7817100: 'Live 3D preview, rentals and impound',
-    7822475: 'Showroom, test drives and finance',
-    7822519: 'Admin panel with anti-cheat and a staff website',
+    7814841: 'Free HUD, coming soon',
+    7817100: 'Garages, coming soon',
+    7822475: 'Vehicle shop, coming soon',
+    7822519: 'Staff panel, coming soon',
     7822914: 'MDT, 999 and dispatch, custody, roads policing, evidence',
-    7822915: 'Stores, Fleeca, jewellery, ATMs and burglaries',
-    7822916: 'Locks, engine, hotwiring and lockpicking',
-    7822917: 'Workshops, parts, invoices and towing',
-    7822918: 'Buy and rent homes, furniture, no MLOs needed',
+    7822915: 'Robberies, coming soon',
+    7822916: 'Vehicle keys, coming soon',
+    7822917: 'Mechanic job, coming soon',
+    7822918: 'Housing, coming soon',
   },
 
   // The Complete Pack: one Tebex package that grants every paid script.
@@ -62,9 +62,11 @@ window.NG_CONFIG = {
 
   // Gameplay videos (short, silent, looping .mp4 or .webm). Leave empty to show the screenshots instead.
   // heroVideo plays behind the top of the home page; videos[id] replaces that script's spotlight picture.
-  heroVideo: 'assets/video/hero.mp4',
+  heroVideo: '',
+  // still picture behind the top of the home page (used when there's no hero video), with its label
+  heroImage: 'assets/hero-ui-preview.jpg',
+  heroLabel: 'UI preview – may change before release',
   videos: {
-    7822914: 'assets/video/police.mp4',
     7822915: 'assets/video/robberies.mp4',
     7822918: 'assets/video/housing.mp4',
     7822917: 'assets/video/mechanic.mp4',
@@ -73,7 +75,9 @@ window.NG_CONFIG = {
   },
   // In-game screenshots shown faded behind a script's tablet in its spotlight (optional).
   // Screenshots under assets/shots/<key>-1.jpg ... (how many each script has)
-  shots: {7817100: ['garages', 2], 7822918: ['housing', 5], 7814841: ['hud', 4], 7822916: ['keys', 4], 7822917: ['mechanic', 4], 7822914: ['police', 4], 7822915: ['robberies', 4], 7822519: ['staffpanel', 5], 7822475: ['vehicleshop', 4]},
+  shots: {7817100: ['garages', 2], 7822918: ['housing', 5], 7814841: ['hud', 4], 7822916: ['keys', 4], 7822917: ['mechanic', 4], 7822914: ['police', 6], 7822915: ['robberies', 4], 7822519: ['staffpanel', 5], 7822475: ['vehicleshop', 4]},
+  // scripts whose pictures are UI previews, not in-game footage: a label is shown under their pictures
+  uiPreview: { 7822914: 'UI preview – may change before release' },
   scenes: {
     // 7822914: 'assets/scenes/police.jpg',
   },
