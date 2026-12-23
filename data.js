@@ -34,7 +34,7 @@ window.NG_DATA = {
     requires: ['A supported framework, or none (standalone)'],
     install: ['Put the ng_hud folder in your resources folder.', 'Add ensure ng_hud to server.cfg, after your framework.', 'Stop any other HUD (for example qb-hud). Using this seatbelt? Turn off the one in qb-smallresources.', 'Restart the server and press F7.'],
     dev: { client: 'exports.ng_hud:ToggleHud(true)       -- show or hide (no argument toggles)\nexports.ng_hud:IsHudVisible()\nexports.ng_hud:OpenSettings()\nexports.ng_hud:AddStress(5)\nexports.ng_hud:RemoveStress(10)\nexports.ng_hud:GetStress()\nexports.ng_hud:SetSeatbelt(true)\nexports.ng_hud:IsSeatbeltOn()' },
-    faq: [['Is it really free?', 'Yes, free forever, with free updates.'], ['Can players move things around?', 'Yes. Edit mode lets each player drag, resize and hide every part of the HUD.'], ['Will it clash with my seatbelt script?', 'Set the built-in seatbelt off and it uses your own script\'s event instead.']],
+    faq: [['Is it really free?', 'Yes. It is free, with 12 months of free updates.'], ['Can players move things around?', 'Yes. Edit mode lets each player drag, resize and hide every part of the HUD.'], ['Will it clash with my seatbelt script?', 'Set the built-in seatbelt off and it uses your own script\'s event instead.']],
     links: [[7822914, 'Death screen shows police and medics on duty'], [7817100, 'Fuel and engine readouts match the garage condition bars']],
   },
 

@@ -6,6 +6,15 @@ window.NG_CONFIG = {
   discord: 'https://discord.gg/2m69UZSduy',
   currency: 'GBP',
 
+  // Scripts that are on sale (Tebex package ids). Anything not listed shows "Coming soon",
+  // with no price, no Add to cart, no version number and no "Updated" date.
+  // Add an id here when that script is released, e.g. released: [7822914],
+  released: [],
+
+  // Legal pages (Terms of sale, Refund policy, Privacy policy) and the footer.
+  // Set "updated" on the day the pages go live, written like '23 December 2026'.
+  legal: { owner: 'Jay', email: 'support@northgatestudios.co.uk', updated: '[DATE]' },
+
   // Which products show on the home page tiles (Tebex package ids). The first one is the big tile.
   featured: [7822914, 7822918, 7822519, 7817100, 7822917],
   // Pictures for the home page tiles (UI shots without text). Falls back to the Tebex image.
@@ -24,7 +33,7 @@ window.NG_CONFIG = {
     server: 'Tools that run your server: the staff panel, the free HUD and housing.',
   },
   // The "NEW" badge in the hero
-  newest: { id: 7822918, text: 'Northgate Housing · no MLOs needed' },
+  newest: { id: 7822914, text: 'Northgate Police with a full MDT tablet' },
   // Groups for the store filter
   groups: {
     jobs:     { label: 'Jobs',         ids: [7822914, 7822917] },
