@@ -79,7 +79,11 @@ async function catalogue() {
 async function load() {
   const j = await catalogue();
   products = (j.data || []).flatMap(c => (c.packages || []).map(p => ({ ...p, catName: c.name, d: D.products[p.id] || {} })));
-  const order = Object.keys(D.products).map(Number);
+  // finished scripts not on Tebex yet: shown as Coming soon cards (never on sale, see onSale)
+  const seen = new Set(products.map(p => p.id));
+  (D.upcoming || []).filter(u => !seen.has(u.id)).forEach(u => products.push({ id: u.id, name: u.name, total_price: null, base_price: null, catName: 'Coming soon', media: [], upcoming: true, d: u.d }));
+  // Police first, then the four upcoming scripts, then the rest in data.js order
+  const order = [...(C.firstIds || []), ...(D.upcoming || []).map(u => u.id), ...Object.keys(D.products).map(Number)];
   products.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
   byId = Object.fromEntries(products.map(p => [p.id, p]));
   const B = C.bundle || {};
@@ -89,6 +93,9 @@ async function load() {
     pack.d = { covers: ['assets/covers/pack.jpg', 'assets/covers/pack-sq.jpg'], poster: 'assets/posters/pack.jpg', icon: 'layers', frameworks: ['QBCore', 'Qbox', 'ESX'], ...pack.d, bundle: true };
   }
   packItems = (B.ids || []).map(id => byId[id]).filter(Boolean);
+  // a basket saved earlier can't keep scripts that aren't on sale
+  bag = bag.filter(id => onSale(byId[id]) || (pack && id === pack.id && onSale(pack)));
+  ls.set('ng_bag', bag);
 }
 // The Complete Pack, and the scripts inside it
 let pack = null, packItems = [];
@@ -97,12 +104,15 @@ const packSave = () => pack ? packFull() - Number(pack.total_price) : 0;
 const inPack = id => !!pack && packItems.some(p => p.id === id);
 // When a script has an update date
 const fmtDate = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const lastUpdate = p => { const c = (D.changelog || []).find(x => x[1] === p.id); return (c && c[0]) || p.d.updated || ''; };
+const lastUpdate = p => { if (!onSale(p)) return ''; const c = (D.changelog || []).find(x => x[1] === p.id); return (c && c[0]) || p.d.updated || ''; };
 // Wide pictures kept on the site (Tebex images are portrait for the Tebex store cards)
 const imgs = p => { if (p.d && p.d.covers && p.d.covers.length) return p.d.covers; const m = (p.media || []).map(x => x.url || x).filter(Boolean); return m.length ? m : [p.image].filter(Boolean); };
 const title = p => p.name.replace(/^Northgate\s+/i, '');
 const tagline = p => C.taglines[p.id] || p.d.headline || '';
 const free = p => Number(p.total_price) === 0;
+// On sale only when its id is in config.js -> released. Everything else is "Coming soon".
+const onSale = p => !!p && !p.upcoming && (C.released || []).includes(p.id);
+const ver = p => (onSale(p) && p.d.version) || '';
 const catLabel = k => (C.groups[k] || {}).label || 'Scripts';
 const groupOf = p => p.d.cat || Object.keys(C.groups).find(k => C.groups[k].ids.includes(p.id)) || 'server';
 const settingsCount = p => (p.d.settings || {}).count || 0;
@@ -122,6 +132,7 @@ function clean(html) {
 let bag = ls.get('ng_bag', []).filter(id => typeof id === 'number');
 function saveBag() { ls.set('ng_bag', bag); $('#bagCount').textContent = bag.length; $('#bagBtn').classList.toggle('has', bag.length > 0); renderBag(); syncButtons(); }
 function add(id, open = true) {
+  if (!onSale(byId[id])) { toast(`${byId[id] ? byId[id].name : 'That script'} is coming soon`); return; }
   if (pack && bag.includes(pack.id) && inPack(id)) { toast(`${byId[id].name} is already in your Complete Pack`); if (open) openBag(true); return; }
   if (pack && id === pack.id) bag = bag.filter(x => !inPack(x));
   if (!bag.includes(id)) bag.push(id);
@@ -131,19 +142,19 @@ function add(id, open = true) {
   if (open) openBag(true);
 }
 function remove(id) { bag = bag.filter(x => x !== id); saveBag(); }
-function addAll() { packItems.forEach(p => { if (!bag.includes(p.id)) bag.push(p.id); }); saveBag(); toast('All ' + packItems.length + ' scripts added to your cart'); openBag(true); }
+function addAll() { if (!packItems.every(onSale)) { toast('Coming soon'); return; } packItems.forEach(p => { if (!bag.includes(p.id)) bag.push(p.id); }); saveBag(); toast('All ' + packItems.length + ' scripts added to your cart'); openBag(true); }
 function swapToPack() { bag = bag.filter(x => !inPack(x)); bag.push(pack.id); saveBag(); toast(`Swapped to the Complete Pack. You save ${money(packSave())}`); }
 function openBag(on) { document.body.classList.toggle('bag', on); $('#drawer').setAttribute('aria-hidden', on ? 'false' : 'true'); if (on) $('#closeBag').focus(); }
 const addLabel = (id, label) => bag.includes(id) ? `${ic('check', 16, 2.4)} In cart` : (label || 'Add to cart');
 function syncButtons() { $$('[data-add]').forEach(b => { if (!b.dataset.keep) b.innerHTML = addLabel(+b.dataset.add, b.dataset.label); }); }
 function renderBag() {
-  const items = bag.map(id => byId[id]).filter(Boolean);
+  const items = bag.map(id => byId[id]).filter(onSale);
   const packed = items.filter(p => inPack(p.id)), packedSum = packed.reduce((s, p) => s + Number(p.total_price || 0), 0);
   const swap = pack && !bag.includes(pack.id) && packed.length >= 3 && packedSum > Number(pack.total_price) ? packedSum - Number(pack.total_price) : 0;
   const total = items.reduce((s, p) => s + Number(p.total_price || 0), 0);
   const sugg = products.filter(p => !bag.includes(p.id) && items.some(i => (i.d.links || []).some(l => l[0] === p.id))).slice(0, 2);
   $('#bagItems').innerHTML = items.length ? items.map(p => `
-    <div class="item"><img src="${esc(imgs(p)[0])}" alt=""><div><b>${esc(p.name)}</b><span>${money(p.total_price)}, ${p.d.bundle ? packItems.length + ' scripts' : 'version ' + esc(p.d.version || '1.0.0')}</span></div>
+    <div class="item"><img src="${esc(imgs(p)[0])}" alt=""><div><b>${esc(p.name)}</b><span>${money(p.total_price)}, ${p.d.bundle ? packItems.length + ' scripts' : (ver(p) ? 'version ' + esc(ver(p)) : 'script')}</span></div>
     <button class="txtbtn" data-rm="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')
     + (swap ? `<div class="swap">${ic('gift', 22, 1.8)}<div><b>Save ${money(swap)} with the Complete Pack</b><span>All ${packItems.length} paid scripts for ${money(pack.total_price)}, less than what's in your cart now.</span></div><button class="btn p sm" data-swap="1">Swap</button></div>` : '')
     + (sugg.length ? `<div class="sugg"><h4>Works well with what you picked</h4>${sugg.map(p => `
@@ -254,7 +265,7 @@ function storeCheckout(ids) {
   location.href = ids.length === 1 ? `${STORE}/checkout/packages/add/${encodeURIComponent(ids[0])}/single` : STORE;
 }
 async function checkout() {
-  const ids = bag.filter(id => byId[id]);
+  const ids = bag.filter(id => onSale(byId[id]));
   if (!ids.length) return;
   if (!live) return storeCheckout(ids);
   busy('Getting your basket ready…');
@@ -392,19 +403,20 @@ function mountScreens() {
 const poster = p => p.d.poster || imgs(p)[0];
 
 // ------------------------------------------------------------------ shared bits
-const addBtn = (p, cls = 'btn', label) => `<button class="${cls}" data-add="${p.id}"${label ? ` data-label="${esc(label)}"` : ''}>${addLabel(p.id, label)}</button>`;
-const price = p => `<span class="price${free(p) ? ' free' : ''}">${money(p.total_price)}</span>`;
+const soonBtn = (cls = 'btn') => `<span class="${cls.replace(/\bp\b/, '')} soon" aria-disabled="true">Coming soon</span>`;
+const addBtn = (p, cls = 'btn', label) => !onSale(p) ? soonBtn(cls) : `<button class="${cls}" data-add="${p.id}"${label ? ` data-label="${esc(label)}"` : ''}>${addLabel(p.id, label)}</button>`;
+const price = p => onSale(p) ? `<span class="price${free(p) ? ' free' : ''}">${money(p.total_price)}</span>` : '<span class="price soon">Coming soon</span>';
 // A product card: wide picture, tags, name and price, add to cart
 const cover = p => imgs(p)[0];
 const tags = p => ['Escrow', ...(p.d.frameworks || [])].slice(0, 4);
 const card = p => `
   <article class="card" data-group="${groupOf(p)}">
-    <a class="im${vidOf(p.id) ? ' hasv' : ''}" href="#product-${p.id}" aria-label="${esc(p.name)}"><img loading="lazy" src="${esc(cover(p))}" alt="">${vidOf(p.id) && !reduced ? `<video muted loop playsinline preload="none" data-hover poster="${esc(posterOf(vidOf(p.id)))}"><source src="${esc(vidOf(p.id))}" type="video/mp4"></video><span class="play">${ic('play', 12, 2.4)} Video</span>` : ''}${p.d.badge === 'New' ? '<span class="flag">Updated</span>' : ''}${free(p) ? '<span class="flag free">Free</span>' : ''}</a>
+    <a class="im${vidOf(p.id) ? ' hasv' : ''}" href="#product-${p.id}" aria-label="${esc(p.name)}"><img loading="lazy" src="${esc(cover(p))}" alt="">${vidOf(p.id) && !reduced ? `<video muted loop playsinline preload="none" data-hover poster="${esc(posterOf(vidOf(p.id)))}"><source src="${esc(vidOf(p.id))}" type="video/mp4"></video><span class="play">${ic('play', 12, 2.4)} Video</span>` : ''}${!onSale(p) ? '<span class="flag soon">Coming soon</span>' : p.d.badge === 'New' ? '<span class="flag">Updated</span>' : ''}${onSale(p) && free(p) ? '<span class="flag free">Free</span>' : ''}</a>
     <div class="bd">
       <div class="tags">${tags(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>
       <div class="nm"><h3><a href="#product-${p.id}">${esc(p.name)}</a></h3>${price(p)}</div>
       <p>${esc(p.d.intro || tagline(p))}</p>
-      ${lastUpdate(p) ? `<span class="upd">${ic('refresh', 13, 2.2)} Updated ${fmtDate(lastUpdate(p))}${p.d.version ? ` · v${esc(p.d.version)}` : ''}</span>` : ''}
+      ${lastUpdate(p) ? `<span class="upd">${ic('refresh', 13, 2.2)} Updated ${fmtDate(lastUpdate(p))}${ver(p) ? ` · v${esc(ver(p))}` : ''}</span>` : ''}
       <div class="row">${addBtn(p, 'btn p sm grow', free(p) ? 'Get it free' : `${ic('bag', 16, 2)} Add to cart`)}<a class="btn sq sm" href="#product-${p.id}" aria-label="About ${esc(p.name)}">${ic('info', 16, 2)}</a></div>
     </div>
   </article>`;
@@ -445,20 +457,20 @@ function spot(p, word, side, eb, h, extra) {
 // The Complete Pack band: three tablets fanned out on one side, the price and what's inside on the other
 function packBand() {
   if (!packItems.length) return '';
-  const full = packFull(), save = packSave();
-  const btn = pack ? addBtn(pack, 'btn p lg', `${ic('bag', 18, 2)} Add the Complete Pack`) : `<button class="btn p lg" data-addall="1">${ic('bag', 18, 2)} Add all ${packItems.length} to cart</button>`;
+  const full = packFull(), save = packSave(), packLive = (pack ? onSale(pack) : true) && packItems.every(onSale);
+  const btn = !packLive ? soonBtn('btn p lg') : pack ? addBtn(pack, 'btn p lg', `${ic('bag', 18, 2)} Add the Complete Pack`) : `<button class="btn p lg" data-addall="1">${ic('bag', 18, 2)} Add all ${packItems.length} to cart</button>`;
   return `<section class="packb" id="s-pack">
     <div class="wrap pin">
       <div class="pfan" aria-hidden="true"><div class="glow"></div>
         <img class="f f1" src="${esc(T(7822918))}" alt="" loading="lazy"><img class="f f2" src="${esc(T(7822917))}" alt="" loading="lazy"><img class="f f0" src="${esc(T(7822914))}" alt="" loading="lazy">
       </div>
       <div class="ptx">
-        ${eyebrow(pack ? `Complete Pack · save ${money(save)}` : 'Complete Pack', 'gift')}
+        ${eyebrow(!packLive ? 'Complete Pack · coming soon' : pack ? `Complete Pack · save ${money(save)}` : 'Complete Pack', 'gift')}
         <h2>Every Northgate script, <em>one checkout</em></h2>
         <p class="lede">All ${packItems.length} paid scripts, built to work together. Robbery alarms reach your police, bought cars land in your garage, and staff can manage all of it from one panel.</p>
         <ul class="pinc">${packItems.map(p => `<li><a href="#product-${p.id}">${ic(p.d.icon, 18, 1.9)}<span>${esc(title(p))}</span></a></li>`).join('')}</ul>
         <div class="pbuy">
-          <div class="pp">${pack ? `<s>${money(full)}</s><b>${money(pack.total_price)}</b><span class="save">${Math.round(save / full * 100)}% off</span>` : `<b>${money(full)}</b><span class="dim">for all ${packItems.length}</span>`}</div>
+          <div class="pp">${!packLive ? '<b class="soon">Coming soon</b>' : pack ? `<s>${money(full)}</s><b>${money(pack.total_price)}</b><span class="save">${Math.round(save / full * 100)}% off</span>` : `<b>${money(full)}</b><span class="dim">for all ${packItems.length}</span>`}</div>
           <div class="btns">${btn}${pack ? `<a class="btn lg" href="#product-${pack.id}">What's inside</a>` : ''}</div>
         </div>
       </div>
@@ -471,12 +483,12 @@ function viewPack() {
     <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span>/</span><a href="#store">Scripts</a><span>/</span><b>Complete Pack</b></nav>
   </div>${packBand()}
   <div class="wrap pbody">
-    <div class="pstats"><div><b>${packItems.length}</b><span>paid scripts</span></div><div><b>${money(packSave())}</b><span>less than buying each</span></div><div><b>${packItems.reduce((s, p) => s + settingsCount(p), 0)}</b><span>in-game settings</span></div><div><b>Free</b><span>updates for life</span></div></div>
+    <div class="pstats"><div><b>${packItems.length}</b><span>paid scripts</span></div>${pack && onSale(pack) ? `<div><b>${money(packSave())}</b><span>less than buying each</span></div>` : ''}<div><b>${packItems.reduce((s, p) => s + settingsCount(p), 0)}</b><span>in-game settings</span></div><div><b>12 months</b><span>of free updates</span></div></div>
     <section class="psec"><h2 class="disp">What's inside</h2>
       <p class="lede">Each script arrives in your Cfx.re account on its own, exactly as if you bought it separately, so you can update each one when you like. Bought one already? Ask us on Discord before buying the pack.</p>
       <div class="grid">${packItems.map(p => card(p)).join('')}</div>
     </section>
-    <p class="small">Bought separately these cost ${money(full)}.</p>
+    ${pack && onSale(pack) ? `<p class="small">Bought separately these cost ${money(full)}.</p>` : ''}
   </div>${cta()}`;
 }
 function viewHome() {
@@ -489,9 +501,9 @@ function viewHome() {
     ${C.heroVideo && !reduced ? `<div class="hvid" aria-hidden="true">${media((C.tiles || {})[7822914] || '', C.heroVideo)}</div>` : ''}
     <div class="wrap hin">
       <div class="htxt">
-        <a class="pillnew" href="#product-${newest.id}"><b>New</b> Police 1.1 with a full MDT tablet ${ic('chev', 14, 2.4)}</a>
+        <a class="pillnew" href="#product-${newest.id}"><b>${onSale(newest) ? 'New' : 'Coming soon'}</b> ${esc((C.newest || {}).text || newest.name)} ${ic('chev', 14, 2.4)}</a>
         <h1>Premium FiveM Scripts for QBCore, Qbox &amp; ESX <em>by Northgate</em></h1>
-        <p class="lede">Police, robberies, housing, mechanics and more. Set up in game, checked on the server, and updated for free through your Cfx.re account.</p>
+        <p class="lede">Police, robberies, housing, mechanics and more. Set up in game, checked on the server, with 12 months of free updates through your Cfx.re account.</p>
         <div class="btns"><a class="btn p lg" href="#home" data-jump="favs">Check the scripts ${ic('arrow', 18, 2.2)}</a>${hud ? `<a class="btn lg" href="#product-${hud.id}">Free HUD</a>` : ''}</div>
       </div>
       ${C.heroVideo && !reduced ? '' : `<div class="hart" aria-hidden="true">
@@ -509,7 +521,7 @@ function viewHome() {
   <div class="gline"></div>
 
   <section class="sec" id="s-favs">
-    <div class="wrap">${chead(eyebrow('Community favourites'), 'Top <em>FiveM Scripts</em> by Northgate', `Every Northgate script for QBCore, Qbox and ESX, with free updates and instant delivery through your Cfx.re portal.`)}
+    <div class="wrap">${chead(eyebrow('Our scripts'), '<em>FiveM Scripts</em> by Northgate', `Every Northgate script for QBCore, Qbox and ESX, with 12 months of free updates and instant delivery through your Cfx.re portal.`)}
       <div class="fw"><span>QBCore</span><span>Qbox</span><span>ESX</span><span>Standalone</span></div>
     </div>
     <div class="carousel">
@@ -519,7 +531,7 @@ function viewHome() {
     </div>
   </section>
 
-  ${spot(byId[7822914], 'POLICE', 'r', eyebrow('Flagship · Police 1.1', 'badge'), 'A full <em>MDT tablet</em> for your police department')}
+  ${spot(byId[7822914], 'POLICE', 'r', eyebrow('Flagship · Police', 'badge'), 'A full <em>MDT tablet</em> for your police department')}
   ${spot(byId[7822915], 'HEISTS', 'l', eyebrow('8 minigames', 'mask'), 'Robberies that take <em>real skill</em>')}
   ${spot(byId[7822918], 'HOUSING', 'r', eyebrow('20 interiors · no MLOs', 'home'), 'Homes, furniture and a <em>real estate job</em>')}
 
@@ -531,11 +543,11 @@ function viewHome() {
   </section>
 
   ${hud ? `<section class="sec split wrap">
-    <div>${eyebrow('Start for free · £0', 'gift')}
+    <div>${eyebrow(onSale(hud) ? 'Start for free · £0' : 'Free HUD · coming soon', 'gift')}
       <h2><em>Free FiveM HUD</em> from the people who made it</h2>
       <p class="lede">${esc(hud.d.intro)}</p>
       <div class="btns">${addBtn(hud, 'btn p lg', 'Get it free')}<a class="btn lg" href="#product-${hud.id}">What it does</a></div>
-      <div class="trio"><div><b>Delivered through Cfx.re</b><span>Claim it at £0 and download it from Granted Assets.</span></div><div><b>Open configuration</b><span>Escrow protects the core, the config stays open.</span></div><div><b>Free updates</b><span>Same docs and updates as the paid scripts.</span></div></div>
+      <div class="trio"><div><b>Delivered through Cfx.re</b><span>${onSale(hud) ? 'Claim it at £0 and download it from Granted Assets.' : 'When it\'s out, claim it and download it from Granted Assets.'}</span></div><div><b>Open configuration</b><span>Escrow protects the core, the config stays open.</span></div><div><b>12 months of updates</b><span>Same docs and updates as the paid scripts.</span></div></div>
     </div>
     <a class="splitpic" href="#product-${hud.id}"><img src="${esc(cover(hud))}" alt="${esc(hud.name)}"></a>
   </section>` : ''}
@@ -574,7 +586,7 @@ function viewHome() {
 }
 
 function roadmap(all) {
-  const done = products.filter(p => p.d.badge === 'New').map(p => ['Released', p.name, p.d.headline]);
+  const done = products.filter(p => onSale(p) && p.d.badge === 'New').map(p => ['Released', p.name, p.d.headline]);
   const list = all ? [...D.roadmap, ...done] : D.roadmap;
   const cls = s => s === 'In progress' ? 'prog' : s === 'Released' ? 'done' : 'plan';
   return `<div class="road">${list.map(r => `<div class="r ${cls(r[0])}"><span class="st">${esc(r[0])}</span><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p></div>`).join('')}</div>`;
@@ -601,7 +613,7 @@ function matrix(groups) {
   if (gs.length === 1) {
     const cols = COMPAT_ROWS[gs[0]];
     return `<div class="matrix"><table><thead><tr><th>Script</th>${cols.map(c => `<th>${esc(c)}</th>`).join('')}<th>Settings</th><th>Version</th></tr></thead><tbody>
-      ${products.map(p => `<tr><td><a href="#product-${p.id}">${esc(title(p))}</a></td>${cols.map(c => `<td>${has(p, gs[0], c) ? yes : no}</td>`).join('')}<td>${settingsCount(p) || '–'}</td><td>${esc(p.d.version || '')}</td></tr>`).join('')}
+      ${products.map(p => `<tr><td><a href="#product-${p.id}">${esc(title(p))}</a></td>${cols.map(c => `<td>${has(p, gs[0], c) ? yes : no}</td>`).join('')}<td>${settingsCount(p) || '–'}</td><td>${esc(ver(p) || '–')}</td></tr>`).join('')}
     </tbody></table></div>`;
   }
   return `<div class="matrix"><table><thead><tr><th>Works with</th>${products.map(p => `<th><a href="#product-${p.id}">${esc(title(p))}</a></th>`).join('')}</tr></thead><tbody>
@@ -629,7 +641,7 @@ function viewStore(group) {
       <input id="storeQ" type="search" placeholder="Filter scripts" value="${esc(S.q || '')}" aria-label="Filter scripts">
       <select id="storeSort" aria-label="Sort"><option value="">Featured</option><option value="low"${S.sort === 'low' ? ' selected' : ''}>Price, low to high</option><option value="high"${S.sort === 'high' ? ' selected' : ''}>Price, high to low</option><option value="name"${S.sort === 'name' ? ' selected' : ''}>Name</option></select>
     </div>
-    ${!g && !q && packItems.length ? `${pack ? `<a class="packstrip" href="#product-${pack.id}">` : '<button class="packstrip" data-addall="1">'}${ic('gift', 22, 1.8)}<span><b>Complete Pack</b> All ${packItems.length} paid scripts${pack ? ` for ${money(pack.total_price)}, save ${money(packSave())}` : ', added to your cart in one click'}</span>${ic('arrow', 16, 2.2)}${pack ? '</a>' : '</button>'}` : ''}
+    ${!g && !q && packItems.length && packItems.every(onSale) && (!pack || onSale(pack)) ? `${pack ? `<a class="packstrip" href="#product-${pack.id}">` : '<button class="packstrip" data-addall="1">'}${ic('gift', 22, 1.8)}<span><b>Complete Pack</b> All ${packItems.length} paid scripts${pack ? ` for ${money(pack.total_price)}, save ${money(packSave())}` : ', added to your cart in one click'}</span>${ic('arrow', 16, 2.2)}${pack ? '</a>' : '</button>'}` : ''}
     <div class="grid">${list.map(p => card(p)).join('') || '<div class="empty">No scripts match that. Try a shorter word.</div>'}</div>
   </div>${cta()}`;
 }
@@ -643,7 +655,7 @@ function viewProduct(id) {
   const p = byId[id];
   if (!p) return `<div class="wrap page"><h1 class="disp">Script not found</h1><p class="lede">That link doesn't match a script in the store. <a class="mint" href="#store">See all scripts</a></p></div>`;
   const d = p.d, pics = imgs(p);
-  const secs = [['features', 'Features'], ['commands', 'Commands'], ['settings', 'Settings'], ['compat', 'Compatibility'], ['install', 'Install'], (D.changelog || []).some(c => c[1] === p.id) ? ['changes', 'Updates'] : null, d.dev ? ['dev', 'For developers'] : null, d.security ? ['security', 'Security'] : null, ['faq', 'FAQ']].filter(Boolean);
+  const secs = [['features', 'Features'], ['commands', 'Commands'], ['settings', 'Settings'], ['compat', 'Compatibility'], ['install', 'Install'], onSale(p) && (D.changelog || []).some(c => c[1] === p.id) ? ['changes', 'Updates'] : null, d.dev ? ['dev', 'For developers'] : null, d.security ? ['security', 'Security'] : null, ['faq', 'FAQ']].filter(Boolean);
   const related = (d.links || []).map(l => [byId[l[0]], l[1]]).filter(x => x[0]);
   return `
   <div class="wrap phead">
@@ -660,11 +672,11 @@ function viewProduct(id) {
         <h1>${esc(p.name)}</h1><p class="hl">${esc(d.headline || '')}</p>
         <p class="lede">${esc(d.intro || '')}</p>
         <div class="buybox">
-          <div class="pr">${price(p)}<small>${free(p) ? 'Free forever, with free updates' : 'One payment, no subscription' + (Number(p.sales_tax) > 0 ? `. Includes ${money(p.sales_tax)} VAT` : '')}</small></div>
-          <div class="btns">${addBtn(p, 'btn p lg', `${ic('bag', 18, 2)} Add to cart`)}<button class="btn lg" data-buy="${p.id}">Buy now</button></div>
+          <div class="pr">${price(p)}<small>${!onSale(p) ? 'Not on sale yet. Join the Discord to hear when it\'s out.' : free(p) ? 'Free, with 12 months of free updates' : 'One payment, no subscription, 12 months of free updates' + (Number(p.sales_tax) > 0 ? `. Includes ${money(p.sales_tax)} VAT` : '')}</small></div>
+          <div class="btns">${addBtn(p, 'btn p lg', `${ic('bag', 18, 2)} Add to cart`)}${onSale(p) ? `<button class="btn lg" data-buy="${p.id}">Buy now</button>` : `<a class="btn lg" href="${DISCORD}" target="_blank" rel="noopener noreferrer">Get notified on Discord</a>`}</div>
         </div>
-        <dl class="meta"><div><dt>Version</dt><dd>${esc(d.version || '–')}</dd></div><div><dt>Frameworks</dt><dd>${esc((d.frameworks || []).join(', '))}</dd></div><div><dt>In-game settings</dt><dd>${settingsCount(p) || '–'}</dd></div><div><dt>Last updated</dt><dd>${lastUpdate(p) ? fmtDate(lastUpdate(p)) : '–'}</dd></div><div><dt>Delivery</dt><dd>Instant, Cfx.re</dd></div></dl>
-        ${inPack(p.id) ? `<a class="packnote" href="#product-${pack.id}">${ic('gift', 18, 1.9)}<span>Also in the <b>Complete Pack</b>: all ${packItems.length} paid scripts for ${money(pack.total_price)}</span>${ic('chev', 14, 2.4)}</a>` : ''}
+        <dl class="meta"><div><dt>Version</dt><dd>${esc(ver(p) || '–')}</dd></div><div><dt>Frameworks</dt><dd>${esc((d.frameworks || []).join(', '))}</dd></div><div><dt>In-game settings</dt><dd>${settingsCount(p) || '–'}</dd></div><div><dt>Last updated</dt><dd>${lastUpdate(p) ? fmtDate(lastUpdate(p)) : '–'}</dd></div><div><dt>Delivery</dt><dd>Instant, Cfx.re</dd></div></dl>
+        ${inPack(p.id) && onSale(pack) ? `<a class="packnote" href="#product-${pack.id}">${ic('gift', 18, 1.9)}<span>Also in the <b>Complete Pack</b>: all ${packItems.length} paid scripts for ${money(pack.total_price)}</span>${ic('chev', 14, 2.4)}</a>` : ''}
       </div>
     </div>
   </div>
@@ -697,7 +709,7 @@ function viewProduct(id) {
       <ol class="olist">${(d.install || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       ${code('server.cfg', `ensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ${d.resource || 'ng_script'}`)}
     </section>
-    ${(D.changelog || []).some(c => c[1] === p.id) ? `<section class="psec" id="s-changes"><h2 class="disp">Updates</h2>${changes(D.changelog.filter(c => c[1] === p.id), false)}<p class="small"><a class="mint" href="#changelog">Every update to every script</a></p></section>` : ''}
+    ${onSale(p) && (D.changelog || []).some(c => c[1] === p.id) ? `<section class="psec" id="s-changes"><h2 class="disp">Updates</h2>${changes(D.changelog.filter(c => c[1] === p.id), false)}<p class="small"><a class="mint" href="#changelog">Every update to every script</a></p></section>` : ''}
     ${d.dev ? `<section class="psec" id="s-dev"><h2 class="disp">Exports for your scripts</h2><div class="${d.dev.server && d.dev.client ? 'two' : ''}">${d.dev.server ? code('Server', d.dev.server) : ''}${d.dev.client ? code('Client', d.dev.client) : ''}</div></section>` : ''}
     ${d.security ? `<section class="psec" id="s-security"><h2 class="disp">Checked on the server</h2><ul class="ticks cols">${d.security.map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>` : ''}
     <section class="psec" id="s-faq"><h2 class="disp">Questions about ${esc(title(p))}</h2><div class="faq">${(d.faq || []).map(faqItem).join('')}${FAQ.slice(0, 3).map(faqItem).join('')}</div></section>
@@ -712,7 +724,7 @@ const FAQ = [
   ['How do I get my scripts after buying?', 'At checkout you sign in with Cfx.re. Straight after payment the scripts appear in the Cfx.re Portal under Granted Assets, ready to download.'],
   ['Which frameworks are supported?', 'QBCore, Qbox and ESX, detected automatically. The HUD and Staff Panel also run standalone, and the Staff Panel supports ox_core and ND_Core.'],
   ['Do I need to edit config files?', 'No. Owners change settings in game, and locations are placed in game by walking to them. config.lua is still there if you prefer it.'],
-  ['Are updates free?', 'Yes. Updates arrive through your Cfx.re account at no extra cost.'],
+  ['Are updates free?', 'Yes, for 12 months from the date you buy. Updates arrive through your Cfx.re account at no extra cost. After that, the version you have keeps working.'],
   ['Are the scripts encrypted?', 'The core is protected with FiveM Escrow. Config, language files and the framework bridge are open so you can adjust them.'],
   ['Can I use them on more than one server?', 'Escrowed assets run on servers using a license key from the Cfx.re account that owns them. Ask us on Discord about your setup.'],
   ['Do I need MLOs?', 'No. Everything works on the base map. Housing and Robberies use GTA\'s own interiors.'],
@@ -781,26 +793,73 @@ function changes(list, named = true) {
 }
 const CL = {};
 function viewChangelog() {
-  const list = (D.changelog || []).filter(c => !CL.id || c[1] === CL.id);
-  const ids = [...new Set((D.changelog || []).map(c => c[1]))].filter(id => byId[id]);
+  const live = (D.changelog || []).filter(c => onSale(byId[c[1]]));   // only scripts that are on sale have real releases
+  const list = live.filter(c => !CL.id || c[1] === CL.id);
+  const ids = [...new Set(live.map(c => c[1]))].filter(id => byId[id]);
+  const sold = products.filter(onSale);
   return `<div class="wrap page"><h1 class="disp">Updates</h1>
-    <p class="lede">Every change to every script, newest first. Updates are free: download the latest version from the Cfx.re Portal, under Granted Assets.</p>
+    <p class="lede">Every change to every script, newest first. Updates are free for 12 months from the date you buy: download the latest version from the Cfx.re Portal, under Granted Assets.</p>
     <nav class="chips" aria-label="Filter by script"><a class="chip${!CL.id ? ' on' : ''}" href="#changelog" data-cl="0">All scripts</a>${ids.map(id => `<a class="chip${CL.id === id ? ' on' : ''}" href="#changelog" data-cl="${id}">${esc(title(byId[id]))}</a>`).join('')}</nav>
-    ${changes(list)}
-    <div class="vers"><h2 class="disp sm">Latest versions</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>Script</th><th>Version</th><th>Updated</th></tr></thead><tbody>${products.map(p => `<tr><td><a href="#product-${p.id}">${esc(p.name)}</a></td><td><code>${esc(p.d.version || '')}</code></td><td>${lastUpdate(p) ? fmtDate(lastUpdate(p)) : '–'}</td></tr>`).join('')}</tbody></table></div></div>
+    ${list.length ? changes(list) : '<div class="empty">No scripts are on sale yet, so there are no updates to show. Join the Discord to hear about the first releases.</div>'}
+    ${sold.length ? `<div class="vers"><h2 class="disp sm">Latest versions</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>Script</th><th>Version</th><th>Updated</th></tr></thead><tbody>${sold.map(p => `<tr><td><a href="#product-${p.id}">${esc(p.name)}</a></td><td><code>${esc(ver(p))}</code></td><td>${lastUpdate(p) ? fmtDate(lastUpdate(p)) : '–'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
   </div>${cta()}`;
 }
 const viewRoadmap = () => `<div class="wrap page"><h1 class="disp">Roadmap</h1>
   <p class="lede">Released, in progress and planned. Plans change based on what server owners ask for, so tell us on Discord.</p>${roadmap(true)}</div>${cta()}`;
 const viewFaq = () => `<div class="wrap page"><h1 class="disp">Questions</h1><p class="lede">Can't find your answer? Ask us on Discord.</p><div class="faq">${FAQ.map(faqItem).join('')}</div></div>${cta()}`;
-const viewTerms = () => `<div class="wrap page"><h1 class="disp">Terms of sale</h1>
-  <div class="doc" style="max-width:760px">
-    <h3>Who you're buying from</h3><p>Scripts are sold by Northgate Studios. Payment, billing and refunds are handled by Tebex Limited, our payment provider, under their own checkout terms.</p>
-    <h3>What you get</h3><p>A licence to use the script on servers running a license key from the Cfx.re account you signed in with at checkout, delivered through the Cfx.re Portal. Free updates for that script are included.</p>
-    <h3>What you can't do</h3><p>Resell, share, re-upload or leak the scripts or their protected files, or try to remove the FiveM Escrow protection. You can edit the open files (config, language files, bridge) for your own servers.</p>
-    <h3>Refunds</h3><p>Scripts are digital and delivered instantly, so purchases are generally final. If a script doesn't work as described and we can't fix it, contact us on Discord and we'll work it out with you.</p>
-    <h3>Not affiliated</h3><p>Northgate Studios is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Cfx.re.</p>
+// ------------------------------------------------------------------ legal pages (Terms of sale, Refund policy, Privacy policy)
+// The date is set in config.js -> legal.updated on the day these pages go live.
+const LEGAL = C.legal || {};
+const MAIL = LEGAL.email || 'support@northgatestudios.co.uk';
+const mail = () => `<a class="mint" href="mailto:${esc(MAIL)}">${esc(MAIL)}</a>`;
+const legalPage = (h, body) => `<div class="wrap page"><h1 class="disp">${h}</h1>
+  <div class="doc legal" style="max-width:760px">
+    <p class="lupd">Last updated: ${esc(LEGAL.updated || '[DATE]')}</p>
+    ${body}
   </div></div>`;
+const viewTerms = () => legalPage('Terms of sale', `
+    <p><strong>Who we are.</strong> Northgate Studios is the trading name of ${esc(LEGAL.owner || 'Jay')}, a sole trader based in the United Kingdom. Contact: ${mail()}.</p>
+    <p><strong>Who sells to you.</strong> Payments are taken by Tebex Limited, which sells our products to you as the reseller and handles billing, fulfilment and refunds. Tebex's own checkout terms also apply to your purchase.</p>
+    <p><strong>What you buy.</strong> You buy a licence to use the script on servers you run. You do not buy the code itself. Our scripts are protected by Cfx.re Asset Escrow, and files we leave open (such as config, locales and bridges) are there for you to edit for your own server.</p>
+    <p><strong>What you may not do.</strong> You may not resell, share, leak, give away or upload our scripts or any part of them, or try to remove the escrow protection. If you do, we may revoke your licence without a refund.</p>
+    <p><strong>Requirements.</strong> Each product page lists what it needs (for example a FiveM server with OneSync, ox_lib, oxmysql and a supported framework). Please check these before you buy.</p>
+    <p><strong>Updates.</strong> Each purchase includes free updates for 12 months from the date of purchase, delivered through your Cfx.re account. After that, the version you have keeps working; we may offer later updates at a cost.</p>
+    <p><strong>Support.</strong> Support is given through tickets in our Discord, normally within 48 hours. We help with installing and configuring our scripts. We cannot fix problems caused by edited core files or by other resources.</p>
+    <p><strong>Not affiliated.</strong> Northgate Studios is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Cfx.re. All names, brands and organisations in our scripts are fictional.</p>
+    <p><strong>Our responsibility.</strong> We take care to make our scripts work as described. We are not responsible for losses caused by your server, other resources or how a script is configured. Nothing in these terms affects your statutory rights.</p>
+    <p><strong>Law.</strong> These terms are governed by the law of England and Wales.</p>
+    <p class="small">See also our <a class="mint" href="#refunds">Refund policy</a> and <a class="mint" href="#privacy">Privacy policy</a>.</p>`);
+const viewRefunds = () => legalPage('Refund policy', `
+    <p><strong>Digital content.</strong> Our scripts are digital content delivered straight to your Cfx.re account. At checkout you agree that delivery starts straight away and that you lose the 14-day right to cancel once it does, as UK law allows for digital content. Refunds are handled by Tebex, which takes the payment.</p>
+    <p><strong>We will help you get a refund if:</strong></p>
+    <ul>
+      <li>the script does not work as described and we cannot fix it within 14 days of you opening a support ticket</li>
+      <li>you were charged twice for the same product</li>
+      <li>the product was never delivered to your Cfx.re account</li>
+    </ul>
+    <p><strong>We do not refund:</strong></p>
+    <ul>
+      <li>a change of mind after the script has been delivered</li>
+      <li>problems caused by not meeting the listed requirements, or by edited core files or other resources</li>
+      <li>a script you have shared or resold, which also ends your licence</li>
+    </ul>
+    <p><strong>How to ask.</strong> Open a ticket in our <a class="mint" href="${DISCORD}" target="_blank" rel="noopener noreferrer">Discord</a> or email ${mail()} with your Tebex transaction ID and what went wrong. Opening a chargeback before contacting us may lead to your licence being revoked while it is looked into.</p>
+    <p><strong>Your rights.</strong> This policy does not affect your statutory rights.</p>`);
+const viewPrivacy = () => legalPage('Privacy policy', `
+    <p><strong>Who is responsible.</strong> ${esc(LEGAL.owner || 'Jay')}, trading as Northgate Studios, is responsible for the personal data described here (the "controller" under UK GDPR). Contact: ${mail()}.</p>
+    <p><strong>What we collect and why.</strong></p>
+    <div class="tblwrap"><table class="tbl stack"><thead><tr><th>Data</th><th>Where it comes from</th><th>Why</th><th>Legal basis</th></tr></thead><tbody>
+      <tr><td data-label="Data">Your Cfx.re username and which products you own</td><td data-label="Where it comes from">Tebex and Cfx.re when you buy</td><td data-label="Why">To deliver products and check licences for support</td><td data-label="Legal basis">Contract</td></tr>
+      <tr><td data-label="Data">Your Discord username and messages in tickets</td><td data-label="Where it comes from">You, when you ask for help</td><td data-label="Why">To give support</td><td data-label="Legal basis">Contract</td></tr>
+      <tr><td data-label="Data">Your email address and messages</td><td data-label="Where it comes from">You, when you email us</td><td data-label="Why">To reply to you</td><td data-label="Legal basis">Legitimate interests</td></tr>
+      <tr><td data-label="Data">Basic site usage (pages viewed)</td><td data-label="Where it comes from">Our website, only if analytics are switched on</td><td data-label="Why">To improve the site</td><td data-label="Legal basis">Consent</td></tr>
+    </tbody></table></div>
+    <p><strong>Payments.</strong> Payment details are handled by Tebex and never reach us. Tebex's privacy policy covers what it collects at checkout.</p>
+    <p><strong>Our scripts.</strong> Our scripts run on your own server and do not send any data to us.</p>
+    <p><strong>Who we share it with.</strong> Tebex (payments), Cfx.re (product delivery) and Discord (support tickets). We never sell your data.</p>
+    <p><strong>How long we keep it.</strong> Purchase records for 6 years, for tax. Support tickets for 12 months after they close. Emails for 2 years.</p>
+    <p><strong>Your rights.</strong> You can ask to see, correct or delete your data, object to how we use it, or ask for a copy. Email ${mail()} and we will reply within one month. You can also complain to the Information Commissioner's Office at <a class="mint" href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</p>
+    <p><strong>Cookies.</strong> We only use cookies needed to run the site, and analytics cookies only if you accept them.</p>`);
 const viewThanks = () => `<div class="wrap page thanks"><h1 class="disp">Thank you</h1>
   <p class="lede">Your scripts are on their way to your Cfx.re account. Download them from the Cfx.re Portal under Granted Assets, then follow the install steps in the docs.</p>
   <div class="btns"><a class="btn p" href="https://portal.cfx.re/assets/granted-assets" target="_blank" rel="noopener noreferrer">Open my assets</a><a class="btn ghost" href="#docs">Install guide</a><a class="btn ghost" href="${DISCORD}" target="_blank" rel="noopener noreferrer">Get support</a></div></div>`;
@@ -847,7 +906,9 @@ function route() {
   else if (h === 'support') { html = viewSupport(); t = 'Support | Northgate Studios'; }
   else if (h === 'roadmap') { html = viewRoadmap(); t = 'Roadmap | Northgate Studios'; }
   else if (h === 'faq') { html = viewFaq(); t = 'Questions | Northgate Studios'; }
-  else if (h === 'terms') { html = viewTerms(); t = 'Terms | Northgate Studios'; }
+  else if (h === 'terms') { html = viewTerms(); t = 'Terms of sale | Northgate Studios'; }
+  else if (h === 'refunds') { html = viewRefunds(); t = 'Refund policy | Northgate Studios'; }
+  else if (h === 'privacy') { html = viewPrivacy(); t = 'Privacy policy | Northgate Studios'; }
   else html = viewHome();
   document.title = t;
   app.innerHTML = html;
@@ -925,7 +986,6 @@ function motion() {
   $$('.spot,.packb').forEach(s => { const r = s.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; s.style.setProperty('--pp', Math.min(1, Math.max(0, (H - r.top) / (H + r.height))).toFixed(3)); });
 }
 if (!reduced) { addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(motion); }, { passive: true }); addEventListener('resize', motion); }
-$('#yr').textContent = new Date().getFullYear();
 
 let tt;
 function toast(msg, bad) {
