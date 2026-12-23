@@ -21,9 +21,7 @@ window.NG_CONFIG = {
   featured: [7822914, 7822918, 7822519, 7817100, 7822917],
   // Pictures for the home page tiles (UI shots without text). Falls back to the Tebex image.
   tiles: {
-    7822914: 'assets/tiles/police.jpg', 7822918: 'assets/tiles/housing.jpg', 7822519: 'assets/tiles/staff.jpg',
-    7817100: 'assets/tiles/garages.jpg', 7822917: 'assets/tiles/mechanic.jpg', 7822915: 'assets/tiles/robberies.jpg',
-    7822916: 'assets/tiles/keys.jpg', 7814841: 'assets/tiles/hud.jpg', 7822475: 'assets/tiles/vehicleshop.jpg',
+    7822914: 'assets/tiles/police.jpg',
   },
   // The big "spotlight" product on the home page
   spotlight: 7822914,
@@ -66,16 +64,10 @@ window.NG_CONFIG = {
   // still picture behind the top of the home page (used when there's no hero video), with its label
   heroImage: 'assets/hero-ui-preview.jpg',
   heroLabel: 'UI preview – may change before release',
-  videos: {
-    7822915: 'assets/video/robberies.mp4',
-    7822918: 'assets/video/housing.mp4',
-    7822917: 'assets/video/mechanic.mp4',
-    7822916: 'assets/video/keys.mp4',
-    7822475: 'assets/video/vehicleshop.mp4',
-  },
+  videos: {},
   // In-game screenshots shown faded behind a script's tablet in its spotlight (optional).
   // Screenshots under assets/shots/<key>-1.jpg ... (how many each script has)
-  shots: {7817100: ['garages', 2], 7822918: ['housing', 5], 7814841: ['hud', 4], 7822916: ['keys', 4], 7822917: ['mechanic', 4], 7822914: ['police', 6], 7822915: ['robberies', 4], 7822519: ['staffpanel', 5], 7822475: ['vehicleshop', 4]},
+  shots: {7822914: ['police', 6]},
   // scripts whose pictures are UI previews, not in-game footage: a label is shown under their pictures
   uiPreview: { 7822914: 'UI preview – may change before release' },
   scenes: {
