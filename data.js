@@ -342,4 +342,26 @@ window.NG_DATA = {
     ['Planned', 'Multicharacter and spawn', 'Character select with a 3D preview, and spawning at your home from Northgate Housing.'],
     ['Planned', 'Businesses and restaurants', 'Owned shops placed in game, cooking and crafting, staff, stock and orders.'],
   ],
+
+  // Scripts that are finished but not on Tebex yet. They show as "Coming soon" cards
+  // (no price, no Add to cart). The ids are placeholders: when one goes on Tebex,
+  // move its details into products under its real Tebex id and delete it here.
+  upcoming: [
+    { id: 9100001, name: 'Northgate Builder', d: {
+      covers: ['assets/covers/builder.jpg', 'assets/covers/builder-sq.jpg'], key: 'builder', resource: 'ng_builder', icon: 'grid', cat: 'server',
+      frameworks: ['QBCore', 'Qbox', 'ESX'], headline: 'Build interiors in game.',
+      intro: 'Place props and build interiors in game with a full gizmo, snapping and thumbnails. No code needed.' } },
+    { id: 9100002, name: 'Northgate Fuel', d: {
+      covers: ['assets/covers/fuel.jpg', 'assets/covers/fuel-sq.jpg'], key: 'fuel', resource: 'ng_fuel', icon: 'gauge', cat: 'jobs',
+      frameworks: ['QBCore', 'Qbox', 'ESX'], headline: 'Fuel stations players can own.',
+      intro: 'Fuel stations players can own, with fuel runs to restock, jerry cans and police alerts for drive-offs.' } },
+    { id: 9100003, name: 'Northgate Boosting', d: {
+      covers: ['assets/covers/boosting.jpg', 'assets/covers/boosting-sq.jpg'], key: 'boosting', resource: 'ng_boosting', icon: 'car', cat: 'crime',
+      frameworks: ['QBCore', 'Qbox', 'ESX'], headline: 'Vehicle boosting contracts.',
+      intro: 'Vehicle boosting contracts on a tablet, with hacking minigames, tiers and police alerts.' } },
+    { id: 9100004, name: 'Northgate Organisations', d: {
+      covers: ['assets/covers/orgs.jpg', 'assets/covers/orgs-sq.jpg'], key: 'orgs', resource: 'ng_orgs', icon: 'crown', cat: 'crime',
+      frameworks: ['QBCore', 'Qbox', 'ESX'], headline: 'Criminal organisations.',
+      intro: 'Criminal organisations with ranks, territory, a shared stash and XP from jobs.' } },
+  ],
 };

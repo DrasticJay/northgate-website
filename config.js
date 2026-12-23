@@ -10,10 +10,12 @@ window.NG_CONFIG = {
   // with no price, no Add to cart, no version number and no "Updated" date.
   // Add an id here when that script is released, e.g. released: [7822914],
   released: [],
+  // shown first on the Scripts page and in the footer
+  firstIds: [7822914],
 
   // Legal pages (Terms of sale, Refund policy, Privacy policy) and the footer.
   // Set "updated" on the day the pages go live, written like '23 December 2026'.
-  legal: { owner: 'Jay', email: 'support@northgatestudios.co.uk', updated: '[DATE]' },
+  legal: { owner: 'Jay', email: 'support@northgatestudios.co.uk', updated: '23 December 2026' },
 
   // Which products show on the home page tiles (Tebex package ids). The first one is the big tile.
   featured: [7822914, 7822918, 7822519, 7817100, 7822917],

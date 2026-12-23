@@ -79,7 +79,11 @@ async function catalogue() {
 async function load() {
   const j = await catalogue();
   products = (j.data || []).flatMap(c => (c.packages || []).map(p => ({ ...p, catName: c.name, d: D.products[p.id] || {} })));
-  const order = Object.keys(D.products).map(Number);
+  // finished scripts not on Tebex yet: shown as Coming soon cards (never on sale, see onSale)
+  const seen = new Set(products.map(p => p.id));
+  (D.upcoming || []).filter(u => !seen.has(u.id)).forEach(u => products.push({ id: u.id, name: u.name, total_price: null, base_price: null, catName: 'Coming soon', media: [], upcoming: true, d: u.d }));
+  // Police first, then the four upcoming scripts, then the rest in data.js order
+  const order = [...(C.firstIds || []), ...(D.upcoming || []).map(u => u.id), ...Object.keys(D.products).map(Number)];
   products.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
   byId = Object.fromEntries(products.map(p => [p.id, p]));
   const B = C.bundle || {};
@@ -107,7 +111,7 @@ const title = p => p.name.replace(/^Northgate\s+/i, '');
 const tagline = p => C.taglines[p.id] || p.d.headline || '';
 const free = p => Number(p.total_price) === 0;
 // On sale only when its id is in config.js -> released. Everything else is "Coming soon".
-const onSale = p => !!p && (C.released || []).includes(p.id);
+const onSale = p => !!p && !p.upcoming && (C.released || []).includes(p.id);
 const ver = p => (onSale(p) && p.d.version) || '';
 const catLabel = k => (C.groups[k] || {}).label || 'Scripts';
 const groupOf = p => p.d.cat || Object.keys(C.groups).find(k => C.groups[k].ids.includes(p.id)) || 'server';
