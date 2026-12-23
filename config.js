@@ -35,7 +35,7 @@ window.NG_CONFIG = {
     server: 'Tools that run your server: the staff panel, the free HUD and housing.',
   },
   // The "NEW" badge in the hero
-  newest: { id: 7822914, text: 'Northgate Police with a full MDT tablet' },
+  newest: { id: 7822914, text: 'Northgate Police with a full MDT' },
   // Groups for the store filter
   groups: {
     jobs:     { label: 'Jobs',         ids: [7822914, 7822917] },
@@ -49,7 +49,7 @@ window.NG_CONFIG = {
     7817100: 'Live 3D preview, rentals and impound',
     7822475: 'Showroom, test drives and finance',
     7822519: 'Admin panel with anti-cheat and a staff website',
-    7822914: 'Cuffs, fines and jail, evidence, radar, dispatch',
+    7822914: 'MDT, 999 and dispatch, custody, roads policing, evidence',
     7822915: 'Stores, Fleeca, jewellery, ATMs and burglaries',
     7822916: 'Locks, engine, hotwiring and lockpicking',
     7822917: 'Workshops, parts, invoices and towing',

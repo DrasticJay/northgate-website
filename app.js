@@ -531,7 +531,7 @@ function viewHome() {
     </div>
   </section>
 
-  ${spot(byId[7822914], 'POLICE', 'r', eyebrow('Flagship · Police', 'badge'), 'A full <em>MDT tablet</em> for your police department')}
+  ${spot(byId[7822914], 'POLICE', 'r', eyebrow('Flagship · Police', 'badge'), 'A full <em>MDT</em> for your police force')}
   ${spot(byId[7822915], 'HEISTS', 'l', eyebrow('8 minigames', 'mask'), 'Robberies that take <em>real skill</em>')}
   ${spot(byId[7822918], 'HOUSING', 'r', eyebrow('20 interiors · no MLOs', 'home'), 'Homes, furniture and a <em>real estate job</em>')}
 
@@ -655,7 +655,7 @@ function viewProduct(id) {
   const p = byId[id];
   if (!p) return `<div class="wrap page"><h1 class="disp">Script not found</h1><p class="lede">That link doesn't match a script in the store. <a class="mint" href="#store">See all scripts</a></p></div>`;
   const d = p.d, pics = imgs(p);
-  const secs = [['features', 'Features'], ['commands', 'Commands'], ['settings', 'Settings'], ['compat', 'Compatibility'], ['install', 'Install'], onSale(p) && (D.changelog || []).some(c => c[1] === p.id) ? ['changes', 'Updates'] : null, d.dev ? ['dev', 'For developers'] : null, d.security ? ['security', 'Security'] : null, ['faq', 'FAQ']].filter(Boolean);
+  const secs = [['features', 'Features'], ['commands', 'Commands'], d.settings ? ['settings', 'Settings'] : null, ['compat', 'Compatibility'], ['install', 'Install'], onSale(p) && (D.changelog || []).some(c => c[1] === p.id) ? ['changes', 'Updates'] : null, d.dev ? ['dev', 'For developers'] : null, d.security ? ['security', 'Security'] : null, ['faq', 'FAQ']].filter(Boolean);
   const related = (d.links || []).map(l => [byId[l[0]], l[1]]).filter(x => x[0]);
   return `
   <div class="wrap phead">
@@ -675,7 +675,7 @@ function viewProduct(id) {
           <div class="pr">${price(p)}<small>${!onSale(p) ? 'Not on sale yet. Join the Discord to hear when it\'s out.' : free(p) ? 'Free, with 12 months of free updates' : 'One payment, no subscription, 12 months of free updates' + (Number(p.sales_tax) > 0 ? `. Includes ${money(p.sales_tax)} VAT` : '')}</small></div>
           <div class="btns">${addBtn(p, 'btn p lg', `${ic('bag', 18, 2)} Add to cart`)}${onSale(p) ? `<button class="btn lg" data-buy="${p.id}">Buy now</button>` : `<a class="btn lg" href="${DISCORD}" target="_blank" rel="noopener noreferrer">Get notified on Discord</a>`}</div>
         </div>
-        <dl class="meta"><div><dt>Version</dt><dd>${esc(ver(p) || '–')}</dd></div><div><dt>Frameworks</dt><dd>${esc((d.frameworks || []).join(', '))}</dd></div><div><dt>In-game settings</dt><dd>${settingsCount(p) || '–'}</dd></div><div><dt>Last updated</dt><dd>${lastUpdate(p) ? fmtDate(lastUpdate(p)) : '–'}</dd></div><div><dt>Delivery</dt><dd>Instant, Cfx.re</dd></div></dl>
+        <dl class="meta"><div><dt>Version</dt><dd>${esc(ver(p) || '–')}</dd></div><div><dt>Frameworks</dt><dd>${esc((d.frameworks || []).join(', '))}</dd></div>${d.settings ? `<div><dt>In-game settings</dt><dd>${settingsCount(p) || '–'}</dd></div>` : ''}<div><dt>Last updated</dt><dd>${lastUpdate(p) ? fmtDate(lastUpdate(p)) : '–'}</dd></div><div><dt>Delivery</dt><dd>Instant, Cfx.re</dd></div></dl>
         ${inPack(p.id) && onSale(pack) ? `<a class="packnote" href="#product-${pack.id}">${ic('gift', 18, 1.9)}<span>Also in the <b>Complete Pack</b>: all ${packItems.length} paid scripts for ${money(pack.total_price)}</span>${ic('chev', 14, 2.4)}</a>` : ''}
       </div>
     </div>
@@ -696,23 +696,23 @@ function viewProduct(id) {
         ${(d.commands || []).map(c => `<tr><td><code>${esc(c[0])}</code></td><td>${c[1] ? `<kbd>${esc(c[1])}</kbd>` : '<span class="dim">None</span>'}</td><td>${esc(c[2])}</td></tr>`).join('')}
       </tbody></table></div><p class="small">Players can change keys in GTA Settings, Key Bindings, FiveM.</p>
     </section>
-    <section class="psec" id="s-settings"><h2 class="disp">Change it in game</h2>
+    ${d.settings ? `<section class="psec" id="s-settings"><h2 class="disp">Change it in game</h2>
       <div class="setbox"><div class="big"><b>${settingsCount(p) || '–'}</b><span>settings in the owner menu</span><p>Open it with <code>/${esc((d.settings || {}).cmd || 'settings')}</code>. Every setting shows its default, has a reset button and is checked on the server.</p></div>
         <div><h3>Some of what you can change</h3><ul class="ticks">${((d.settings || {}).examples || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         ${code('server.cfg: owner access for every Northgate script', D.ownerAce)}</div></div>
-    </section>
+    </section>` : ''}
     <section class="psec" id="s-compat"><h2 class="disp">Works with your setup</h2>
       <div class="compat">${Object.entries(d.compat || {}).map(([k, v]) => `<div><h3>${esc(k)}</h3><p>${v.map(x => `<span class="pill${/northgate/i.test(x) ? ' m' : ''}">${esc(x)}</span>`).join('')}</p></div>`).join('')}</div>
       ${d.requires ? `<div class="req"><h3>You'll need</h3><ul>${d.requires.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
     </section>
     <section class="psec" id="s-install"><h2 class="disp">Install</h2>
       <ol class="olist">${(d.install || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-      ${code('server.cfg', `ensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ${d.resource || 'ng_script'}`)}
+      ${code('server.cfg', d.ensure || `ensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ${d.resource || 'ng_script'}`)}
     </section>
     ${onSale(p) && (D.changelog || []).some(c => c[1] === p.id) ? `<section class="psec" id="s-changes"><h2 class="disp">Updates</h2>${changes(D.changelog.filter(c => c[1] === p.id), false)}<p class="small"><a class="mint" href="#changelog">Every update to every script</a></p></section>` : ''}
     ${d.dev ? `<section class="psec" id="s-dev"><h2 class="disp">Exports for your scripts</h2><div class="${d.dev.server && d.dev.client ? 'two' : ''}">${d.dev.server ? code('Server', d.dev.server) : ''}${d.dev.client ? code('Client', d.dev.client) : ''}</div></section>` : ''}
     ${d.security ? `<section class="psec" id="s-security"><h2 class="disp">Checked on the server</h2><ul class="ticks cols">${d.security.map(s => `<li>${esc(s)}</li>`).join('')}</ul></section>` : ''}
-    <section class="psec" id="s-faq"><h2 class="disp">Questions about ${esc(title(p))}</h2><div class="faq">${(d.faq || []).map(faqItem).join('')}${FAQ.slice(0, 3).map(faqItem).join('')}</div></section>
+    <section class="psec" id="s-faq"><h2 class="disp">Questions about ${esc(title(p))}</h2><div class="faq">${(d.faq || []).map(faqItem).join('')}${FAQ.filter(q => d.settings || !/config files/i.test(q[0])).slice(0, 3).map(faqItem).join('')}</div></section>
     <section class="psec"><h2 class="disp">Pairs well with</h2>
       <div class="grid three">${(related.length ? related.map(r => r[0]) : products.filter(x => x.id !== p.id).slice(0, 3)).slice(0, 3).map(x => card(x)).join('')}</div>
     </section>
