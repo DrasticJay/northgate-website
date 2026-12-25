@@ -212,7 +212,7 @@ body.menuopen .mmenu { opacity: 1; visibility: visible; }
 .cartic:hover { background: #9BFBE0; }
 .cartic.in { background: var(--raised); color: var(--mint); border: 1px solid rgba(124,245,210,.4); }
 .card.wide { grid-column: 1 / -1; }
-@media (min-width: 900px) { .card.wide { grid-column: span 2; flex-direction: row; } .card.wide .im { aspect-ratio: auto; flex: 1.25; } .card.wide .im img { object-position: left center; } .card.wide .bd { flex: 1; padding: 26px; } .card.wide h3 { font-size: 44px; } }
+@media (min-width: 900px) { .card.wide { grid-column: span 2; flex-direction: row; } .card.wide .im { aspect-ratio: 16/9; flex: 0 0 56%; align-self: center; } .card.wide { align-items: stretch; } .card.wide .bd { flex: 1; padding: 26px; } .card.wide h3 { font-size: 44px; } }
 .save { display: inline-block; font: 700 12px/1 var(--body); color: #1A1100; background: var(--warn); padding: 5px 8px; border-radius: 6px; }
 
 /* grid and carousel */
