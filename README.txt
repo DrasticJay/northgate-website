@@ -1,49 +1,46 @@
 NORTHGATE STUDIOS WEBSITE
 =========================
-Your own store site. Products, prices and images load live from your Tebex account, so when you
-change something on Tebex (price, description, image) the site updates by itself.
-Customers fill their basket here, sign in with Cfx.re at checkout, then pay on Tebex.
+A static store site (no build step) on GitHub Pages: index.html, style.css, app.js, config.js, data.js, store.js.
+Names, prices and the checkout come live from Tebex (Headless API). Customers fill their cart here,
+sign in with Cfx.re at checkout, then pay on Tebex.
 
-PUT IT ONLINE (free, about 5 minutes) - Cloudflare Pages
-1. Go to dash.cloudflare.com, sign up / log in.
-2. Workers & Pages -> Create -> Pages -> "Upload assets".
-3. Name it northgate-studios, then drag this whole folder (the one with index.html in it) onto the page.
-4. Deploy. You get a link like https://northgate-studios.pages.dev
-5. Optional: Custom domains -> add your own domain (e.g. northgatestudios.co.uk).
+WHAT EACH FILE IS FOR
+- config.js: the settings you change most. Each one is explained in the file:
+    announcement   the thin strip at the top (visitors can close it; new text shows again)
+    discord        your Discord invite. Use one that never expires: the live member count comes from it
+    youtube        your channel link (empty hides the icon)
+    released       which Tebex packages can be bought
+    order          the order scripts appear in everywhere
+    groups         Jobs / Crime / Vehicles / Server & world. Each script in exactly one
+    featured       the Hand-picked carousel on the home page
+    latestRelease  0 = the newest changelog entry; or a Tebex id to pick the Latest release card yourself
+    bundle         the Complete Pack id and the scripts in it. Savings are worked out live from Tebex prices
+    heroVideo      a short silent .mp4 for the home page hero (empty shows the picture stack)
+    trailers       { tebexId: 'YouTube video id' }: plays first in that script's gallery, only after a click
+    shots          UI pictures in assets/shots/<name>-1.jpg ... (make an 800px wide <name>-1-800.jpg copy too)
+    reviews        ONLY real reviews from people who agreed. The section stays hidden while it's empty
+- data.js: everything the site says about each script (version, highlights, features, numbered rows,
+  stats, setup, commands, specs, exports, FAQ, links to other Northgate scripts, changelog, roadmap).
+  Only write what the script really does. "perf" (resmon numbers) stays out until you've measured them:
+  the Performance section only shows when a script has perf: { idle: '0.00', active: '0.02', server: '0.01' }.
+- store.js: a copy of the Tebex catalogue so the page draws straight away and still works when a browser
+  blocks Tebex. Live Tebex prices replace it as soon as they arrive. Refresh it when you change prices.
+- assets/covers: <key>.jpg (1600x900) and <key>-sq.jpg (1000x1000), with smaller -800 and -sq-400 copies
+  used on cards. The 4 sizes must exist for every script.
 
-Netlify works the same way: app.netlify.com -> "Add new site" -> "Deploy manually" -> drag the folder.
+ADDING A NEW SCRIPT
+1. Add it on Tebex. 2. Add a block for it in data.js -> products under its Tebex id.
+3. Add the id to config.js -> released, order and one group. 4. Add its covers. 5. Add a changelog line.
+If a Tebex package has no data.js block it isn't shown, and the browser console says so.
+If two products ever share a name, the console warns about it.
 
-CHANGING THINGS
-- data.js: everything the site says about each script (features, commands, settings, compatibility,
-  install steps, FAQ, roadmap). Add a block here when you release a new script.
-- config.js: the hero hotbar order, Discord link, which scripts are featured on the home page, the NEW badge, store groups, card taglines.
-- assets/tiles: the pictures on the home page tiles.
-- A new script appears on the site automatically when you add it on Tebex.
-  Add its id to a group in config.js so it shows under Jobs / Crime / Vehicles / Server tools.
-
-COMPLETE PACK
-- config.js -> bundle.id is the Tebex package id of "Northgate Complete Pack". With 0 the site offers
-  "Add all 8 to cart" at the normal price instead. The cart offers a swap to the pack when it saves money.
-
-UPDATES PAGE
-- data.js -> changelog: one line per release, newest first: [date, Tebex package id, version, [what changed]].
-  Cards and product pages show "Updated <date>" from it. Also bump "version" in that script's block.
-
-GAMEPLAY VIDEOS (optional, makes the site look much better)
-1. Record 10-20 seconds per script on your server with OBS or Medal, 1920x1080, no HUD clutter, no sound needed.
-   Good clips: police cuffing and opening the MDT, a thermite or drill robbery, walking into a furnished house,
-   a mechanic repairing a car. Slow, smooth camera movement looks best.
-2. Make them small: in HandBrake pick "Web > Creator 1080p30", tick "Web Optimized", turn audio off.
-   Aim for under 8 MB each.
-3. Put them in assets/video/ (for example police.mp4) and add them in config.js:
-     heroVideo: 'assets/video/hero.mp4',
-     videos: { 7822914: 'assets/video/police.mp4', 7822915: 'assets/video/robberies.mp4', 7822918: 'assets/video/housing.mp4' },
-   Visitors who turn off motion in their system settings see the screenshots instead.
-- In-game screenshots (F12 in FiveM or Steam) can go in assets/scenes/ and config.js -> scenes. They show faded
-  behind the tablet in that script's section.
+PRICES AND VAT
+- Prices shown are Tebex's total_price, what the customer pays. When Tebex includes VAT the product
+  page and cart say "inc. VAT".
 
 NOTES
 - config.js holds your Tebex PUBLIC token. That one is meant to be public. Never put the Private Key in any file here.
+- The Content Security Policy in index.html only allows Tebex, Discord (member count) and
+  youtube-nocookie.com (trailers). Add a host there before using anything else.
 - Checkout needs the site to be on a real web address (https). Opening index.html from your computer shows the
   store but checkout won't come back to it.
-

@@ -3,77 +3,53 @@ window.NG_CONFIG = {
   // Tebex public token (Creator panel -> Developers -> API Keys -> "Public Token").
   // This one is meant to be public. Never put the Private Key here.
   token: '15byo-8eb64a6d658e12fc368fe8e36f7cc35f4164baa0',
-  discord: 'https://discord.gg/2m69UZSduy',
+  // Discord invite. Use one that never expires: the member count in the nav is read from it.
+  discord: 'https://discord.gg/EpKXt5kd6E',
+  youtube: '',            // your YouTube channel link, e.g. 'https://www.youtube.com/@northgate'. Empty hides the icon.
   currency: 'GBP',
 
-  // Scripts that are on sale (Tebex package ids). Anything not listed shows "Coming soon",
-  // with no price, no Add to cart, no version number and no "Updated" date.
-  // Add an id here when that script is released, e.g. released: [7822914],
-  released: [],
-  // shown first on the Scripts page and in the footer
-  firstIds: [7822914],
+  // The thin strip at the very top. Visitors can close it; change the text and it shows again.
+  announcement: 'OUT NOW · 13 FiveM scripts + the Complete Pack · Free updates for 12 months',
 
-  // Legal pages (Terms of sale, Refund policy, Privacy policy) and the footer.
-  // Set "updated" on the day the pages go live, written like '23 December 2026'.
-  legal: { owner: 'Jay', email: 'support@northgatestudios.co.uk', updated: '23 December 2026' },
+  // Scripts that are on sale (Tebex package ids). Anything not listed can't be added to the cart.
+  released: [7833152, 7822914, 7910250, 7822519, 7822918, 7822917, 7910241, 7910248, 7822915, 7822475, 7817100, 7910245, 7822916, 7814841],
 
-  // Which products show on the home page tiles (Tebex package ids). The first one is the big tile.
-  featured: [7822914, 7822918, 7822519, 7817100, 7822917],
-  // Pictures for the home page tiles (UI shots without text). Falls back to the Tebex image.
-  tiles: {
-    7822914: 'assets/tiles/police.jpg',
-  },
-  // The big "spotlight" product on the home page
-  spotlight: 7822914,
-  // Text under each store group's title
-  groupText: {
-    jobs: 'Jobs for your server: Northgate Police and Fuel, with more on the way.',
-    crime: 'Crime for your server: Boosting and Organisations, with more on the way.',
-    vehicles: 'Vehicle scripts, coming soon.',
-    server: 'Tools that run your server, starting with Northgate Builder.',
-  },
-  // The "NEW" badge in the hero
-  newest: { id: 7822914, text: 'Northgate Police with a full MDT' },
-  // Groups for the store filter
+  // The order scripts appear in everywhere: hotbar, Scripts page ("Featured"), footer.
+  order: [7833152, 7822914, 7910250, 7822519, 7822918, 7822917, 7910241, 7910248, 7822915, 7822475, 7817100, 7910245, 7822916, 7814841],
+
+  // Store groups. Each script is in exactly one.
   groups: {
-    jobs:     { label: 'Jobs',         ids: [7822914, 7822917] },
-    crime:    { label: 'Crime',        ids: [7822915] },
-    vehicles: { label: 'Vehicles',     ids: [7817100, 7822475, 7822916] },
-    server:   { label: 'Server tools', ids: [7814841, 7822519, 7822918] },
-  },
-  // Short line under each product name on cards (falls back to the first sentence of the description)
-  taglines: {
-    7814841: 'Free HUD, coming soon',
-    7817100: 'Garages, coming soon',
-    7822475: 'Vehicle shop, coming soon',
-    7822519: 'Staff panel, coming soon',
-    7822914: 'MDT, 999 and dispatch, custody, roads policing, evidence',
-    7822915: 'Robberies, coming soon',
-    7822916: 'Vehicle keys, coming soon',
-    7822917: 'Mechanic job, coming soon',
-    7822918: 'Housing, coming soon',
+    jobs:     { label: 'Jobs',           text: 'Police, mechanics and fuel stations for your city.', ids: [7822914, 7822917, 7910245] },
+    crime:    { label: 'Crime',          text: 'Robberies, boosting and the firms that run the ends.', ids: [7822915, 7910248, 7910250] },
+    vehicles: { label: 'Vehicles',       text: 'Garages, dealerships and keys.', ids: [7817100, 7822475, 7822916] },
+    server:   { label: 'Server & world', text: 'Staff tools, map building, housing and the free HUD.', ids: [7822519, 7910241, 7822918, 7814841] },
   },
 
-  // The Complete Pack: one Tebex package that grants every paid script.
-  // Put its Tebex package id in "id". With id 0 the site still offers "add all to cart" (no discount).
+  // The "Hand-picked" carousel on the home page (Tebex package ids, in order).
+  featured: [7822914, 7910250, 7822519, 7822918, 7822917, 7910241, 7910248, 7822915],
+
+  // The big "Latest release" card on the home page. 0 = the newest entry in data.js -> changelog.
+  latestRelease: 0,
+
+  // The Complete Pack: one Tebex package that grants the scripts listed in "ids".
+  // Savings are worked out live from Tebex prices: the sum of these scripts minus the pack price.
   bundle: { id: 7833152, ids: [7822914, 7822918, 7822917, 7822915, 7822916, 7822475, 7817100, 7822519] },
 
-  // Gameplay videos (short, silent, looping .mp4 or .webm). Leave empty to show the screenshots instead.
-  // heroVideo plays behind the top of the home page; videos[id] replaces that script's spotlight picture.
+  // A short, silent, looping .mp4 for the home page hero. Empty shows the picture stack instead.
   heroVideo: '',
-  // still picture behind the top of the home page (used when there's no hero video), with its label
-  heroImage: 'assets/hero-ui-preview.jpg',
-  heroLabel: 'UI preview – may change before release',
-  videos: {},
-  // In-game screenshots shown faded behind a script's tablet in its spotlight (optional).
-  // Screenshots under assets/shots/<key>-1.jpg ... (how many each script has)
-  shots: {7822914: ['police', 6]},
-  // scripts whose pictures are UI previews, not in-game footage: a label is shown under their pictures
-  uiPreview: { 7822914: 'UI preview – may change before release' },
-  scenes: {
-    // 7822914: 'assets/scenes/police.jpg',
-  },
 
-  // Order of scripts in the hero hotbar
-  hotbar: [7822914, 7822918, 7822917, 7822915, 7822916, 7822475, 7817100, 7822519, 7814841],
+  // Trailers on product pages: Tebex package id -> YouTube video id (the part after watch?v=).
+  // The trailer loads only when someone clicks play. Example: trailers: { 7822914: 'dQw4w9WgXcQ' },
+  trailers: {},
+
+  // Pictures of each script's UI in assets/shots: [file name start, how many]
+  // e.g. ['police', 9] means assets/shots/police-1.jpg ... police-9.jpg
+  shots: { 7822914: ['police', 9] },
+
+  // Reviews. ONLY real ones from people who agreed to share them. The section stays hidden while this is empty.
+  // Example: { name: 'Sam', script: 'Northgate Police', text: 'Set up in ten minutes.', stars: 5, date: '2027-01-04' },
+  reviews: [],
+
+  // Legal pages (Terms of sale, Refund policy, Privacy policy) and the footer.
+  legal: { owner: 'Jay', email: 'support@northgatestudios.co.uk', updated: '23 December 2026' },
 };
