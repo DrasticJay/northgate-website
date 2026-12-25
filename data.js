@@ -1,156 +1,662 @@
 // Northgate Studios: everything the website says about each script.
-// Prices, names and images come live from Tebex; this file adds the detail. Keyed by Tebex package id.
+// Prices, names and the checkout come live from Tebex. This file adds the detail. Keyed by Tebex package id.
+// Everything here is written from each script's Tebex description. Don't add features a script doesn't have.
+//
+// Fields for each script (all optional except key, cat and covers):
+//   version      latest version, shown on cards and the product page
+//   tagline      one line under the name on cards
+//   headline     the big two-line title on the product page: ['LINE ONE', 'LINE TWO']
+//   intro        two short paragraphs for the Overview
+//   highlights   three tick lines in the buy box
+//   quick        eight small feature cards: [icon, title, [bullet, bullet]]
+//   stats        real counts only: [number, label]. Leave out if a script has none.
+//   rows         the numbered feature rows: [question, title, text, [ticks], picture]
+//                picture is a file in assets/shots, or leave it out for a drawn card
+//   specs        the Tech specs table
+//   commands     [command, default key, what it does]
+//   install      [sql: true/false, admin: 'what to do in game for step 04']
+//   perf         measured resmon numbers, e.g. { idle: '0.00', active: '0.02', server: '0.01' }.
+//                Leave out until measured: the Performance section stays hidden.
+//   links        scripts it works with (confirmed only): [Tebex id, what happens]
 window.NG_DATA = {
   ownerAce: 'add_ace identifier.discord:YOUR_DISCORD_ID northgate.owner allow',
   products: {
 
-  // ------------------------------------------------------------------ HUD
-  7814841: {
-    soon: true,   // not built yet: short Coming soon text only, no feature claims
-    covers: ['assets/covers/hud.jpg', 'assets/covers/hud-sq.jpg'],
-    poster: 'assets/posters/hud.jpg',
-    key: 'hud', resource: 'ng_hud', icon: 'gauge', cat: 'server',
-    frameworks: ['QBCore', 'Qbox', 'ESX', 'Standalone'],
-    headline: 'A free HUD.',
-    intro: 'Coming soon: a free HUD with status icons and speedometers.',
+  // ------------------------------------------------------------------ Police
+  7822914: {
+    key: 'police', resource: 'ng_police', icon: 'badge', cat: 'jobs', version: '1.0.4',
+    covers: ['assets/covers/police.jpg', 'assets/covers/police-sq.jpg'],
+    frameworks: ['Standalone', 'Qbox', 'QBCore', 'ESX'],
+    tagline: "A UK police job with a full MDT, 999 and custody",
+    headline: ['A UK POLICE FORCE.', 'FIRST SHIFT TO CUSTODY.'],
+    intro: [
+      "A complete UK police job built around a full MDT: person and vehicle checks, markers, wanted, warrants, cases, reports, fines and a live map. 999 calls land on a dispatch board, arrests go through custody with a detention clock, and roads policing has traffic stops, breath tests, Section 59, ANPR and cameras.",
+      "In game the force is the fictional Kestrel Constabulary, renamed with one line of config. It has 11 UK ranks and 10 departments, and it takes calls from Northgate Fuel and Boosting and MOT, VIN and impound details from Northgate Mechanic."],
+    highlights: ['Full MDT with person and vehicle checks', '999 and a dispatch board with grades', 'Custody with a detention clock, charge and bail'],
+    stats: [['32', 'offences ready to use'], ['11', 'UK ranks, PCSO to Chief Constable'], ['10', 'departments'], ['14', 'modules you can switch off']],
+    quick: [
+      ['tablet', 'MDT on F5', ['Person and vehicle checks', 'Markers, wanted and warrants', 'Reports, cases and fines']],
+      ['radio', '999 and dispatch', ['/999 and /101 for any player', 'Immediate, Priority, Scheduled', 'Urgent assistance on F9']],
+      ['lock', 'Arrest and custody', ['Cuffs, escort, search, caution', 'Detention clock and reviews', 'Charge, bail or release']],
+      ['car', 'Roads policing', ['Breath test and drug wipe', 'Section 59, seizures, clamps', 'Speed gun, cameras, ANPR']],
+      ['flask', 'Scene and evidence', ['Casings, blood, fingerprints', 'Evidence bags and lab results', 'Chain of custody']],
+      ['shield', 'Specialist kit', ['Taser with use-of-force logs', 'Firearms for armed roles only', 'GPS trackers and a dog unit']],
+      ['doc', 'Academy and command', ['Timed exams and tests', 'Qualifications unlock kit', 'Hire, promote, force fund']],
+      ['wrench', 'Northgate Mechanic link', ['MOT status on vehicle checks', 'VIN tampered warning', 'Recovery and impound list']],
+    ],
+    rows: [
+      ['QUESTION: What does an officer see on a check?', 'PNC-STYLE CHECKS', "Search a name or a plate and the MDT shows everything at once: markers, wanted status, warrants, past reports, vehicles and notes. It works from the keyboard, so a check takes seconds during a stop.", ['Markers, wanted and warrants (a Sergeant issues warrants)', 'Arrest, stop and search, use of force and incident reports', 'Fixed penalties and traffic offence reports'], 'police-1.jpg'],
+      ['QUESTION: Can the MDT check a car properly?', 'VEHICLE CHECKS', "Run a plate to see the keeper, markers and any flags. With Northgate Mechanic running, the check also shows MOT status with faults, a VIN tampered warning and whether the car is in the impound.", ['MOT valid, expired or failed, with the faults', 'VIN tampered warning', 'Request recovery straight from the check'], 'police-2.jpg'],
+      ['QUESTION: How do calls reach officers?', '999 AND DISPATCH', "Any player can call /999 or /101 for police, ambulance or fire. Calls land on a dispatch board where control grades them, attaches units, adds notes and links calls together, all from the keyboard.", ['Immediate, Priority and Scheduled grades', 'Drag a unit onto a call to assign it', 'Automatic alerts: shots fired, pursuits, ANPR hits, alarms'], 'police-4.jpg'],
+      ['QUESTION: What happens after an arrest?', 'CUSTODY WITH A CLOCK', "Cuff front or rear, escort, search and give the caution, which both players see. In custody a record starts with a detention clock, reviews, rights and one phone call, then the prisoner is released, bailed, charged or remanded.", ['Detention clock with reviews and one extension', 'Charges go to your prison script or the built-in jail', 'Every step logged on the custody record'], 'police-6.jpg'],
+      ['QUESTION: Is there real roads policing?', 'TRAFFIC STOPS', "The traffic stop menu works with number keys: breath test, drug wipe, fixed penalty, Section 59 warning, seizure and clamp. Speed guns, fixed and average-speed cameras, ANPR and stingers cover the rest.", ['Section 59 warnings and seizures', 'Fixed and in-car ANPR', 'Speed gun, cameras and stingers'], 'police-7.jpg'],
+      ['QUESTION: How do reports get written?', 'REPORTS AND CASES', "Report templates for arrests, stop and search, use of force and incidents fill in the people, vehicles and offences for you. Reports join up into cases, and documents can be printed in game.", ['32 offences ready to use, all in open config', 'Report templates you can edit', 'Cases that link reports together'], 'police-3.jpg'],
+      ['QUESTION: Who runs the force?', 'COMMAND AND RANKS', "11 UK ranks from Special Constable and PCSO to Chief Constable, across 10 departments. The command panel hires and promotes officers, sets departments and runs the force fund, with duty logs for every shift.", ['Response, Roads Policing, Armed Response, CID and more', 'Callsigns and permissions by rank and department', 'Optional Discord role sync'], 'police-8.jpg'],
+      ['QUESTION: How do officers earn their kit?', 'ACADEMY', "Timed exams are marked on the server, so answers never reach the player. Range and driving tests sit alongside them, and the qualifications they give unlock kit and can expire.", ['Exam questions in open config', 'Range and driving tests', 'Qualifications that unlock Taser and firearms'], 'police-9.jpg'],
+      ['QUESTION: What about scenes and specialist units?', 'SCENES, EVIDENCE, SPECIALISTS', "Cones, barriers, signs, lights and tape for scenes. Casings, blood and fingerprints go into numbered evidence bags with lab results and a chain of custody. Live CCTV, body cams, an air unit camera, a drone, Taser, shields and a dog unit complete the kit.", ['CCTV, body worn video and dashcam are live only, nothing recorded', 'Air support camera with thermal, spotlight and lock-on', 'Dog unit: follow, sit, search, detect, track']],
+    ],
+    specs: {
+      Frameworks: 'Standalone, Qbox, QBCore, ESX',
+      Dependencies: 'ox_lib, oxmysql, pma-voice',
+      Optional: 'Northgate Fuel, Boosting and Mechanic; Discord role sync',
+      Target: 'ox_target, qb-target',
+      Inventory: 'ox_inventory, qb-inventory, ESX',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Northgate Fuel, Boosting, Robberies and Mechanic',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    commands: [['/mdt', 'F5', 'Open the MDT'], ['Urgent assistance', 'F9', 'Panic: alert every officer on duty'], ['Radio', 'F7', 'Radio channels (pma-voice)'], ['Interact', 'G', 'Police menu on the nearest person or vehicle'], ['Speed gun', 'F6', 'Speed gun on or off'], ['Body worn video', 'F3', 'Body worn video overlay'], ['/duty', '', 'Go on or off duty'], ['/999, /101', '', 'Call the police (any player)'], ['/fines', '', 'See and pay your fines (any player)'], ['/armoury', '', 'Draw kit at an armoury'], ['/scene', '', 'Cones, barriers, signs and tape'], ['/evidence', '', 'Show evidence nearby'], ['/pursuit', '', 'Start a pursuit on the vehicle ahead'], ['/stinger', '', 'Deploy a stinger'], ['/cctv', '', 'CCTV cameras'], ['/aircam, /drone', '', 'Air support camera and police drone'], ['/shield, /flashbang', '', 'Armed officers'], ['/k9', '', 'Dog unit']],
+    ensure: 'ensure ox_lib\nensure oxmysql\nensure pma-voice\nensure qbx_core     # or qb-core / es_extended\nensure ng_police',
+    install: [false, 'Give yourself access with add_ace group.admin ngpolice.admin allow, open the MDT (F5) and hire your officers from Command.'],
+    sqlNote: 'No SQL to run: the tables are made on first start.',
+    dev: { server: "exports.ng_police:AddDispatch({ kind = 'alarm', title = 'Bank alarm', coords = coords, plate = plate })\nexports.ng_police:GetOnDutyCount()\nexports.ng_police:IsOnDuty(src)\nexports.ng_police:IsInCustody(src)\nexports.ng_police:CanUsePhone(src)\nexports.ng_police:IsWanted(citizenId)" },
+    faq: [['Is it a real UK force?', 'No. The force is fictional (Kestrel Constabulary by default). Rename it with one config line. No real force names, crests or logos are included.'], ['Can I change the offences and reports?', 'Yes. The offences, report templates and exam questions are in open config files.'], ['Which voice resource does the radio use?', 'pma-voice. For another one, edit the open radio bridge.'], ['Do I need Northgate Mechanic?', 'No. The MOT, VIN and impound parts of the MDT only appear when Northgate Mechanic is running.']],
+    links: [[7910245, 'Fuel drive-offs land on the dispatch board'], [7910248, 'Boosting thefts land on the dispatch board'], [7822917, 'MOT, VIN and impounds show on the MDT'], [7822915, 'Robbery alerts land on the dispatch board']],
   },
 
-
-  // ------------------------------------------------------------------ Garages
-  7817100: {
-    soon: true,   // not built yet: short Coming soon text only, no feature claims
-    covers: ['assets/covers/garages.jpg', 'assets/covers/garages-sq.jpg'],
-    poster: 'assets/posters/garages.jpg',
-    key: 'garages', resource: 'ng_garages', icon: 'garage', cat: 'vehicles',
-    frameworks: ['QBCore', 'Qbox', 'ESX'],
-    headline: 'Garages, impound and rentals.',
-    intro: 'Coming soon: garages, impound lots and rentals.',
+  // ------------------------------------------------------------------ Organisations
+  7910250: {
+    key: 'orgs', resource: 'ng_orgs', icon: 'crown', cat: 'crime', version: '1.0.0',
+    covers: ['assets/covers/orgs.jpg', 'assets/covers/orgs-sq.jpg'],
+    frameworks: ['Qbox', 'QBCore', 'ESX'],
+    tagline: 'Build your firm, run the ends, rise through the ranks',
+    headline: ['BUILD YOUR FIRM.', 'RUN THE ENDS.'],
+    intro: [
+      "A complete organisation system. Every firm runs from its own tablet with members, ranks, shared funds, notes and history, and fights for territories on a live map that pay out income to whoever holds them.",
+      "Crafting, labs, street selling and missions give firms something to do, HQs and storage are placed in game, and XP and levels come from the firm's work and from Northgate Boosting and Mechanic. All organisations and products are fictional."],
+    highlights: ['Firm tablet: members, ranks, funds, notes', 'Territories on a live map with income', 'XP and levels, also from Boosting and Mechanic'],
+    quick: [
+      ['tablet', 'Firm tablet', ['Members and ranks', 'Shared funds', 'Notes and history']],
+      ['map', 'Territories', ['Shown on a live map', 'Control and income']],
+      ['flask', 'Crafting and labs', ['Crafting', 'Labs', 'Street selling and missions']],
+      ['home', 'HQs and storage', ['Placed in game', 'Storage points for the firm']],
+      ['star', 'XP and levels', ['Earned from firm work', 'Also from Northgate Boosting and Mechanic']],
+      ['radio', 'Police and radio', ['Alerts to Northgate Police, ps-dispatch, cd_dispatch', 'Optional pma-voice radio']],
+      ['settings', 'Open files', ['Config, locales and framework bridges open', 'The rest protected by Cfx Asset Escrow']],
+      ['download', 'Delivery and updates', ['Instant to your Cfx.re account', 'Free updates for 12 months']],
+    ],
+    rows: [
+      ['QUESTION: Where does a firm get managed?', 'THE FIRM TABLET', "Every organisation runs from one tablet: who's in it, what rank they hold, what's in the shared funds, the notes the bosses leave and the history of what happened.", ['Members and ranks', 'Shared funds', 'Notes and history']],
+      ['QUESTION: Can firms fight over the map?', 'TERRITORIES', "Territories sit on a live map. Hold one and it pays income to your firm; lose control and someone else collects.", ['Live map of territories', 'Control and income']],
+      ['QUESTION: What do members actually do?', 'CRAFTING, LABS AND SELLING', "Firms craft, run labs, sell on the street and take on missions, so there's always work that feeds the funds and the levels.", ['Crafting and labs', 'Street selling', 'Missions']],
+      ['QUESTION: Where does the firm live?', 'HQS AND STORAGE', "HQs and storage points are placed in game, right where you want them, with no coordinates to copy into a file.", ['HQs placed in game', 'Storage points placed in game']],
+      ['QUESTION: How does a firm level up?', 'XP AND LEVELS', "Firms earn XP and climb levels from their own work. With Northgate Boosting or Mechanic on the server, those count towards it too.", ['XP and levels', 'XP from Northgate Boosting', 'XP from Northgate Mechanic']],
+      ['QUESTION: Do the police find out?', 'POLICE ALERTS AND RADIO', "Activity can alert the police through Northgate Police, ps-dispatch or cd_dispatch, and firms can talk on an optional pma-voice radio.", ['Northgate Police, ps-dispatch, cd_dispatch', 'Optional pma-voice radio']],
+    ],
+    specs: {
+      Frameworks: 'Qbox, QBCore, ESX',
+      Dependencies: 'OneSync, ox_lib, oxmysql',
+      Optional: 'pma-voice (radio)',
+      Inventory: 'ox_inventory, qb-inventory or qs-inventory recommended',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Northgate Boosting, Mechanic and Police',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    ensure: 'ensure ox_lib\nensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ng_orgs',
+    install: [true, 'Follow the README in the download to create your first organisation and place its HQ.'],
+    faq: [['Are the organisations real gangs?', 'No. All organisations and products in the script are fictional.'], ['Do I need Northgate Boosting?', 'No. Boosting and Mechanic only add extra ways to earn XP.']],
+    links: [[7910248, 'Boosting jobs give your firm XP'], [7822917, 'Mechanic work gives your firm XP'], [7822914, 'Activity alerts Northgate Police']],
   },
-
-
-  // ------------------------------------------------------------------ Vehicle Shop
-  7822475: {
-    soon: true,   // not built yet: short Coming soon text only, no feature claims
-    covers: ['assets/covers/vehicleshop.jpg', 'assets/covers/vehicleshop-sq.jpg'],
-    poster: 'assets/posters/vehicleshop.jpg',
-    key: 'vehicleshop', resource: 'ng_vehicleshop', icon: 'car', cat: 'vehicles',
-    frameworks: ['QBCore', 'Qbox', 'ESX'],
-    headline: 'Dealerships and test drives.',
-    intro: 'Coming soon: vehicle dealerships with test drives.',
-  },
-
 
   // ------------------------------------------------------------------ Staff Panel
   7822519: {
-    soon: true,   // not built yet: short Coming soon text only, no feature claims
+    key: 'staffpanel', resource: 'ng_admin', icon: 'shield', cat: 'server', version: '1.4.2',
     covers: ['assets/covers/staffpanel.jpg', 'assets/covers/staffpanel-sq.jpg'],
-    poster: 'assets/posters/staffpanel.jpg',
-    key: 'staffpanel', resource: 'ng_admin', icon: 'shield', cat: 'server',
     frameworks: ['Qbox', 'QBCore', 'ESX', 'ox_core', 'ND_Core', 'Standalone'],
-    headline: 'A staff panel for your server.',
-    intro: 'Coming soon: a staff panel for managing players and your server.',
-  },
-
-
-  // ------------------------------------------------------------------ Police
-  7822914: {
-    covers: ['assets/covers/police.jpg', 'assets/covers/police-sq.jpg'],
-    poster: 'assets/posters/police.jpg',
-    key: 'police', resource: 'ng_police', icon: 'badge', cat: 'jobs', version: '1.0.2', badge: 'New',
-    frameworks: ['Qbox', 'QBCore', 'ESX', 'Standalone'],
-    headline: 'A UK police force, from first shift to custody record.',
-    intro: 'An MDT with PNC-style checks, 999 and dispatch, arrest and custody with a detention clock, roads policing, scenes and evidence, specialist kit, an academy and radio. In game the force is the fictional Kestrel Constabulary, renamed with one line of config.',
-    stats: [['32', 'offences ready to use'], ['11', 'UK ranks, PCSO to Chief Constable'], ['10', 'departments'], ['14', 'modules you can switch off']],
-    highlights: [
-      ['MDT (F5)', 'PNC-style person and vehicle checks, markers, wanted and warrants, report templates, cases, fixed penalties and a live map. Works from the keyboard.'],
-      ['999 and dispatch', '999 and 101 calls for police, ambulance and fire, a dispatch board with Immediate, Priority and Scheduled grades, and urgent assistance on F9.'],
-      ['Arrest and custody', 'Cuffs front or rear, escort, search and the caution, then a custody record with a detention clock, reviews, a phone call and charge, bail or release.'],
-      ['Roads policing', 'Traffic stops with breath tests and drug wipes, fixed penalties, Section 59 warnings and seizures, clamps, a speed gun, cameras, ANPR and stingers.'],
-      ['Evidence', 'Casings, blood and fingerprints, numbered evidence bags, lab results after a delay and a full chain of custody.'],
-      ['Specialist kit', 'Taser with use-of-force logging, firearms only for armed officers, shields, distraction devices, GPS trackers and a dog unit.'],
-      ['Academy and command', 'Timed exams, range and driving tests, qualifications that unlock kit, and a command panel to hire, promote and run the force fund.'],
+    tagline: 'Run your whole server from one panel',
+    headline: ['RUN YOUR WHOLE', 'SERVER FROM ONE PANEL.'],
+    intro: [
+      "A staff panel with an anti-cheat and a staff website built in. Player management, live screens, a live map, reports and tickets, bans with appeals and ranks synced from Discord, in six languages.",
+      "The same panel runs in a browser, hosted by your own FiveM server, and 63 settings change live in game with /staffsettings, no restart needed."],
+    highlights: ['Staff website hosted by your server', 'Server-side anti-cheat: off, alert, kick or ban', 'Watch up to 9 players\' screens at once'],
+    stats: [['9', 'live screens at once'], ['6', 'languages'], ['6', 'frameworks'], ['63', 'in-game settings']],
+    quick: [
+      ['ext', 'Staff website', ['The same panel in a browser', 'Hosted by your FiveM server', 'Staff log in with Discord']],
+      ['shield', 'Anti-cheat', ['Explosions, spawning, godmode, teleporting', 'Off, Alert, Kick or Ban each', 'Screenshot evidence']],
+      ['eye', 'Live screens', ['Up to 9 players at once', 'Refreshing every 1.5 seconds']],
+      ['map', 'Live map', ['Every player on a satellite map', 'Click a dot for their profile']],
+      ['chat', 'Tickets and reports', ['Tickets that last between sessions', 'Quick replies and staff notes']],
+      ['lock', 'Bans and appeals', ['Set durations', 'Appeals on the website']],
+      ['users', 'Staff ranks', ['Rank editor with permissions', 'Discord role sync']],
+      ['settings', 'Server control', ['Scheduled restarts', 'Resources, weather and time', 'Rotating announcements']],
     ],
-    features: [
-      ['Force', ['10 departments: Response, Roads Policing, Armed Response, CID, Custody, Neighbourhood, Specials, Control Room, Dog Unit, Air Support', '11 ranks from Special Constable and PCSO to Chief Constable', 'Callsigns, duty with shift logs, and permissions by rank and department', 'Optional Discord role sync']],
-      ['MDT', ['PNC-style checks for people and vehicles', 'Markers, wanted, warrants (a Sergeant issues them) and cases', 'Arrest, stop and search, use of force and incident reports', 'Fixed penalties and traffic offence reports, printed documents', 'Live map of units, calls and trackers']],
-      ['999 and dispatch', ['/999 and /101 for police, ambulance and fire', 'Grade, attach, note, link and close calls from the keyboard', 'Drag a unit onto a call to assign it', 'Automatic alerts: shots fired, pursuits, ANPR hits, alarms', 'Other scripts add calls with one export, AddDispatch']],
-      ['Arrest and custody', ['Front or rear cuffs, escort, vehicle, search and seize', 'Caution shown to both players', 'Custody record with a detention clock, reviews and one extension', 'Rights, one phone call, then release, bail, charge or remand', 'Charges go to your prison script or the built-in jail']],
-      ['Roads policing', ['Traffic stop menu with number keys', 'Breath test and drug wipe', 'Section 59 warnings, seizures, impounds and clamps', 'Speed gun, fixed and average-speed cameras', 'Fixed and in-car ANPR, stingers']],
-      ['Scene and evidence', ['Cones, barriers, signs, scene lights, evidence markers and police tape', 'Casings, blood and fingerprints', 'Evidence bags, lab results and chain of custody', 'Live CCTV, body worn video and dashcam view (live only, nothing recorded)', 'Air support camera with thermal, spotlight and lock-on, and a drone']],
-      ['Specialist and academy', ['Taser, firearms for armed roles, shield, distraction devices, GPS tracker', 'Dog unit: follow, sit, search, detect, track', 'Timed exams marked on the server, range and driving tests', 'Qualifications unlock kit and can expire', 'Radio channels per department with pma-voice']],
+    rows: [
+      ['QUESTION: Can staff work from a browser?', 'THE STAFF WEBSITE', "The same panel runs in a browser, hosted by your FiveM server at its free users.cfx.re address or your own domain. Staff log in with Discord, and sessions end the moment a rank is taken away.", ['Hosted on your own server', 'Discord login', 'Discord secrets and webhooks stay on the server']],
+      ['QUESTION: What does the anti-cheat catch?', 'SERVER-SIDE ANTI-CHEAT', "Server-side checks for blocked explosions and explosion spam, mass spawning, godmode, health and armour above max, speed, teleporting, invisibility, noclip and more. Each check is set to Off, Alert, Kick or Ban.", ['Screenshot evidence the moment something is detected', 'Unknown resources and mod menu commands', 'Sudden money and item alerts to catch duplication']],
+      ['QUESTION: Can I see what a player sees?', 'LIVE SCREENS', "Watch up to 9 players' screens at once, refreshing every 1.5 seconds, using screenshot-basic.", ['9 screens at once', 'Refresh every 1.5 seconds']],
+      ['QUESTION: Where is everyone right now?', 'LIVE MAP', "Every player on a satellite map, coloured by state. Click a dot to open their profile.", ['Satellite map with map styles', 'Colour by state', 'Click through to the profile']],
+      ['QUESTION: How do players ask for help?', 'TICKETS AND REPORTS', "/report for now, /ticket for a help desk that lasts between sessions. Staff get quick replies and notes, and banned players can appeal on the website.", ['Reports and lasting tickets', 'Quick replies and staff notes', 'Ban appeals accepted or denied with a reply']],
+      ['QUESTION: What can staff do to a player?', 'PLAYER TOOLS', "Go to, bring, send back, spectate, freeze, heal, revive, fix their vehicle or take a screenshot. Warn, kick, ban for set durations, or put them in an admin jail that survives logging off.", ['Give money, items, jobs and vehicles', 'Inventory and owned vehicles: add, take, clear', 'Everyone who ever joined, with playtime and history']],
+      ['QUESTION: How are staff ranks managed?', 'RANKS AND DISCORD SYNC', "A rank editor with permissions and colours. Give a Discord role and the rank follows. You can only edit ranks below your own and give permissions you have.", ['Rank editor', 'Discord role sync', 'Duty time and actions per staff member']],
+      ['QUESTION: Can I run the server from it?', 'SERVER CONTROL', "Scheduled and daily restarts with warnings, rotating announcements, starting and stopping resources (protected ones locked), weather, time and clean-ups.", ['Restarts through txAdmin', 'Protected resources locked', 'Logs and Discord webhooks']],
     ],
-    commands: [['/mdt', 'F5', 'Open the MDT'], ['Urgent assistance', 'F9', 'Panic: alert every officer on duty'], ['Radio', 'F7', 'Radio channels (pma-voice)'], ['Interact', 'G', 'Police menu on the nearest person or vehicle'], ['Speed gun', 'F6', 'Speed gun on or off'], ['Body worn video', 'F3', 'Body worn video overlay'], ['/duty', '', 'Go on or off duty'], ['/999, /101', '', 'Call the police (any player)'], ['/fines', '', 'See and pay your fines (any player)'], ['/armoury', '', 'Draw kit at an armoury'], ['/scene', '', 'Cones, barriers, signs and tape'], ['/evidence', '', 'Show evidence nearby'], ['/pursuit', '', 'Start a pursuit on the vehicle ahead'], ['/stinger', '', 'Deploy a stinger'], ['/cctv', '', 'CCTV cameras'], ['/aircam, /drone', '', 'Air support camera and police drone'], ['/shield, /flashbang', '', 'Armed officers'], ['/k9', '', 'Dog unit']],
-    compat: { Framework: ['Qbox', 'QBCore', 'ESX', 'Standalone'], Inventory: ['ox_inventory', 'qb-inventory', 'ESX'], Target: ['ox_target', 'qb-target'], Voice: ['pma-voice'], Money: ['Your framework\'s bank account', 'its own force fund'] },
-    requires: ['ox_lib', 'oxmysql', 'Qbox, QBCore or ESX (or none, standalone)'],
-    ensure: 'ensure ox_lib\nensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ng_police',
-    install: ['Put ng_police in your resources and ensure it after ox_lib, oxmysql and your framework.', 'Start once: the database tables are made for you.', 'Give yourself admin access: add_ace group.admin ngpolice.admin allow.', 'Open the MDT and hire your officers from Command. Set locations and the force name in config/config.lua.'],
-    dev: { server: "exports.ng_police:AddDispatch({ kind = 'alarm', title = 'Bank alarm', coords = coords, plate = plate })\nexports.ng_police:GetOnDutyCount()\nexports.ng_police:IsOnDuty(src)\nexports.ng_police:IsInCustody(src)\nexports.ng_police:CanUsePhone(src)\nexports.ng_police:IsWanted(citizenId)" },
-    security: ['Every action is checked on the server: officer, duty, rank, department and qualification', 'Distance checked for cuffing, searching and fines', 'Rate limits on every request, and one 999 call per 30 seconds', 'Exam answers never leave the server', 'Alerts can only come from the server, so players can\'t fake them', 'Fines are paid only by the person they were issued to'],
-    faq: [['Is it a real UK force?', 'No. The force is fictional (Kestrel Constabulary by default). Rename it with one config line. No real force names, crests or logos are included.'], ['Can I change the offences and reports?', 'Yes. The offences, report templates and exam questions are in open config files.'], ['Which voice resource does the radio use?', 'pma-voice. For another one, edit the open radio bridge.']],
-    links: [[9100002, 'Fuel drive-offs land on the dispatch board'], [9100003, 'Boosting thefts land on the dispatch board']],
+    specs: {
+      Frameworks: 'Qbox, QBCore, ESX, ox_core, ND_Core, Standalone',
+      Dependencies: 'None required',
+      Optional: 'oxmysql (otherwise JSON files), screenshot-basic, a Discord app for the website and role sync',
+      Inventory: 'ox_inventory, qs-inventory, qb-inventory, ps-inventory, lj-inventory, ESX',
+      Languages: 'English, Spanish, French, German, Portuguese, Dutch',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Every Northgate script (settings in the Server tab)',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    commands: [['/staff', 'F9', 'Open the staff panel'], ['/report [message]', '', 'Anyone: report to staff'], ['/ticket', '', 'Anyone: open the help desk'], ['/sc [message]', '', 'Staff chat'], ['/duty', '', 'Go on or off duty'], ['/noclip', '', 'Noclip'], ['/tpm', '', 'Teleport to waypoint'], ['/announce [message]', '', 'Server-wide banner'], ['/staffsettings', '', 'Owner settings'], ['ngban / ngunban / ngids', 'console', 'Ban, unban and look up identifiers from the console']],
+    ensure: 'ensure oxmysql            # optional\nensure screenshot-basic   # optional, for screenshots and live screens\nensure qbx_core           # or your framework\nensure ng_admin\nadd_ace identifier.discord:YOUR_ID ng_admin.owner allow\nadd_ace resource.ng_admin command.quit allow',
+    install: [false, 'Press F9 to open the panel, then /staffsettings. Set up the website and Discord sync when you\'re ready.'],
+    sqlNote: 'No SQL to run: it uses oxmysql if you have it, or JSON files.',
+    faq: [['Does it work without a framework?', 'Yes, standalone mode works; framework features switch on when one is found.'], ['Where is the website hosted?', 'On your FiveM server itself, at its free users.cfx.re address, or your own domain.'], ['Will the anti-cheat ban my staff?', 'Staff with the bypass permission skip the player checks. Run new checks on Alert for a week first.']],
   },
-
-
-  // ------------------------------------------------------------------ Robberies
-  7822915: {
-    soon: true,   // not built yet: short Coming soon text only, no feature claims
-    covers: ['assets/covers/robberies.jpg', 'assets/covers/robberies-sq.jpg'],
-    poster: 'assets/posters/robberies.jpg',
-    key: 'robberies', resource: 'ng_robberies', icon: 'mask', cat: 'crime',
-    frameworks: ['QBCore', 'Qbox', 'ESX'],
-    headline: 'Robberies across the map.',
-    intro: 'Coming soon: store, ATM, jewellery and bank robberies.',
-  },
-
-
-  // ------------------------------------------------------------------ Keys
-  7822916: {
-    soon: true,   // not built yet: short Coming soon text only, no feature claims
-    covers: ['assets/covers/keys.jpg', 'assets/covers/keys-sq.jpg'],
-    poster: 'assets/posters/keys.jpg',
-    key: 'keys', resource: 'ng_keys', icon: 'key', cat: 'vehicles',
-    frameworks: ['QBCore', 'Qbox', 'ESX'],
-    headline: 'Vehicle keys and locks.',
-    intro: 'Coming soon: vehicle keys, locks, hotwiring and lockpicking.',
-  },
-
-
-  // ------------------------------------------------------------------ Mechanic
-  7822917: {
-    soon: true,   // not built yet: short Coming soon text only, no feature claims
-    covers: ['assets/covers/mechanic.jpg', 'assets/covers/mechanic-sq.jpg'],
-    poster: 'assets/posters/mechanic.jpg',
-    key: 'mechanic', resource: 'ng_mechanic', icon: 'wrench', cat: 'jobs',
-    frameworks: ['QBCore', 'Qbox', 'ESX'],
-    headline: 'A mechanic job.',
-    intro: 'Coming soon: a mechanic job with workshops, repairs and towing.',
-  },
-
 
   // ------------------------------------------------------------------ Housing
   7822918: {
-    soon: true,   // not built yet: short Coming soon text only, no feature claims
+    key: 'housing', resource: 'ng_housing', icon: 'home', cat: 'server', version: '1.2.2',
     covers: ['assets/covers/housing.jpg', 'assets/covers/housing-sq.jpg'],
-    poster: 'assets/posters/housing.jpg',
-    key: 'housing', resource: 'ng_housing', icon: 'home', cat: 'server',
     frameworks: ['QBCore', 'Qbox', 'ESX'],
-    headline: 'Homes to buy or rent.',
-    intro: 'Coming soon: homes players can buy or rent, with storage and furniture.',
+    tagline: 'Homes for everyone, no MLOs needed',
+    headline: ['HOMES FOR EVERYONE.', 'NO MLOS NEEDED.'],
+    intro: [
+      "Buy or rent homes at any front door. Every home is a private copy of a GTA interior, so a hundred houses can share one, and nobody walks into someone else's.",
+      "Keys, doorbells, storage, a wardrobe, furniture, a real estate job with its own tablet, and police raids. 25 settings change live in game with /housingsettings."],
+    highlights: ['20 GTA interiors, a private copy per home', 'Buy outright or rent by the day', 'Real estate job with its own tablet'],
+    stats: [['20', 'interiors included'], ['38', 'furniture items'], ['8', 'keys per home'], ['25', 'in-game settings']],
+    quick: [
+      ['home', 'No MLOs', ['GTA apartments and Hills houses', 'Each home is private']],
+      ['cash', 'Buy or rent', ['Buy outright', 'Rent by the day, paid in advance', 'Grace days before eviction']],
+      ['tablet', 'Real estate job', ['Listings, clients and offers', 'Sales history', 'Agents earn commission']],
+      ['box', 'Furniture', ['38 items in 10 categories', 'See-through preview']],
+      ['bag', 'Storage and wardrobe', ['Put them anywhere in the home', 'Works with your inventory and clothing']],
+      ['badge', 'Raids', ['Police breach the door', 'Then open the storage']],
+      ['key', 'Keys and doorbell', ['Up to 8 people per home', 'Doorbell with a Let in button']],
+      ['settings', '25 live settings', ['/housingsettings', 'No restart needed']],
+    ],
+    rows: [
+      ['QUESTION: Do I need to buy MLOs or shells?', 'NO MLOS', "Homes use GTA's own apartments and Vinewood Hills houses. Every home is a private copy, so many houses share one interior without anyone meeting.", ['20 interiors: studios to a mansion', 'The casino penthouse', 'Add your own coordinates for an MLO or shell']],
+      ['QUESTION: Can players rent instead of buy?', 'BUY OR RENT', "Buy outright, or rent by the day paid in advance. Tenants top up or end the lease, and unpaid tenants are evicted after the grace days.", ['Rent paid in advance', 'Grace days you set', 'Sell back to the market or give the house away']],
+      ['QUESTION: Is there a job for estate agents?', 'REAL ESTATE JOB', "An agency tablet for listings, clients, offers to nearby players and sales history. Sales go to the agency funds, and the agent gets commission.", ['Listings with price and daily rent', 'Offers to nearby players', 'Agent commission']],
+      ['QUESTION: How does furniture work?', 'FURNITURE', "38 items in 10 categories. A see-through preview follows where you look: turn it, raise it, press E. Furniture positions are checked to be inside the home.", ['Store furniture to use again in any of your homes', 'Sell it back for half its price', 'Selling a house moves the furniture into your storage']],
+      ['QUESTION: Where do players keep things?', 'STORAGE AND WARDROBE', "Put storage and a wardrobe anywhere in your home. They work with your inventory and clothing script.", ['ox, qb, qs, ps and lj inventories', 'illenium, fivem-appearance, qb-clothing, esx_skin']],
+      ['QUESTION: Can police get in?', 'RAIDS', "Police breach the door with a kick animation and a crash heard inside and out, then open the storage.", ['Raid jobs, item and time set in game']],
+      ['QUESTION: Is it easy for players?', 'EASY TO USE', "G leaves the house from anywhere inside. /house shows your homes and the houses for sale, with GPS. Log in after a crash inside and you're at the front door.", ['G to leave from anywhere', '/house with GPS', 'Safe after a crash']],
+    ],
+    specs: {
+      Frameworks: 'QBCore, Qbox, ESX',
+      Dependencies: 'oxmysql and your framework',
+      Inventory: 'ox_inventory, qb-inventory, qs-inventory, ps-inventory, lj-inventory',
+      Optional: 'A realestate job with a boss grade',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'illenium-appearance, fivem-appearance, qb-clothing, esx_skin; Renewed-Banking, qb-banking, qb-management, esx_addonaccount',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    commands: [['E, /house', 'E', 'House menu, or your homes and houses for sale'], ['Leave', 'G', 'Leave the house from anywhere inside'], ['/realestate', '', 'Agency tablet (agents on duty and admins)'], ['/housingsettings', '', 'Owner settings']],
+    ensure: 'ensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ox_inventory # your inventory\nensure ng_housing',
+    install: [false, 'Stand at a front door, use /realestate and fill in the name, interior and price.'],
+    sqlNote: 'No SQL to run: everything is saved to the database for you.',
+    faq: [['Do I need shells or MLOs?', 'No. It uses GTA\'s built-in interiors. You can add your own if you want.'], ['What happens to offline tenants?', 'Rent is paid in advance. When it runs out, they have the grace days to top it up.']],
   },
 
+  // ------------------------------------------------------------------ Mechanic
+  7822917: {
+    key: 'mechanic', resource: 'ng_mechanic', icon: 'wrench', cat: 'jobs', version: '1.0.0', rebuilt: true,
+    covers: ['assets/covers/mechanic.jpg', 'assets/covers/mechanic-sq.jpg'],
+    frameworks: ['Qbox', 'QBCore', 'ESX'],
+    tagline: 'Rebuilt from scratch: garages, wear, parts, MOTs and recovery',
+    headline: ['GARAGES, MOTS', 'AND RECOVERY.'],
+    intro: [
+      "Garages, wear and repairs, parts, tuning, MOTs and recovery for UK roleplay, rebuilt from scratch for 1.0.0. Garages are placed in game, each with its own staff, ranks, funds, prices and log. The default brand is the fictional Kestrel Motor Works.",
+      "Cars wear down and take crash damage on 13 parts, and a diagnosis tablet and four repair minigames fix them. MOT tests give certificates with an expiry that shows on the Northgate Police MDT."],
+    highlights: ['Wear and crash damage on 13 parts', 'MOT certificates shown on the Police MDT', 'Tow trucks, callouts and the pound'],
+    stats: [['13', 'parts that wear and break'], ['4', 'repair minigames']],
+    quick: [
+      ['garage', 'Garages in game', ['Own staff, ranks and funds', 'Own prices and log']],
+      ['gauge', 'Wear and damage', ['13 parts', 'Diagnosis tablet', 'Four repair minigames']],
+      ['box', 'Parts', ['Stock and ordering', 'Delivery runs', 'Workbench']],
+      ['car', 'Tuning', ['Performance and paint', 'Wraps, wheels, tints, neons, plates', 'Live quote']],
+      ['doc', 'MOT tests', ['Certificates with expiry', 'Shown on the Northgate Police MDT']],
+      ['truck', 'Recovery', ['Tow trucks and callouts', 'The pound']],
+      ['cash', 'Invoices', ['Itemised', 'With VAT']],
+      ['plate', 'Underground garage', ['Optional', 'Trackers, plates and chassis numbers']],
+    ],
+    rows: [
+      ['QUESTION: Can players run their own garage?', 'GARAGES PLACED IN GAME', "Each garage is placed in game and has its own staff, ranks, funds, prices and log, so two garages on the same server run like two businesses.", ['Own staff and ranks', 'Own funds and prices', 'A log of everything']],
+      ['QUESTION: Do cars actually wear out?', 'WEAR AND REPAIRS', "Cars wear down and take crash damage on 13 parts. A diagnosis tablet finds the problem and four repair minigames fix it.", ['13 parts', 'Diagnosis tablet', 'Four repair minigames']],
+      ['QUESTION: Where do the parts come from?', 'PARTS AND STOCK', "Garages hold parts stock, order more, and run delivery runs to bring it in. A workbench sits alongside.", ['Parts stock and ordering', 'Delivery runs', 'Workbench']],
+      ['QUESTION: Can customers see the price first?', 'TUNING WITH A LIVE QUOTE', "Performance, paint, wraps, wheels, tints, neons and plates, with a live quote as the job is built up.", ['Performance and visual upgrades', 'Live quote']],
+      ['QUESTION: Is there an MOT?', 'MOT TESTS', "MOT tests give a certificate with an expiry. With Northgate Police running, officers see the MOT status on their vehicle checks.", ['Certificates and expiry', 'Shown on the Northgate Police MDT']],
+      ['QUESTION: Who moves broken-down cars?', 'TOWING AND THE POUND', "Tow trucks, callouts and the pound, with itemised invoices that include VAT.", ['Tow trucks and callouts', 'The pound', 'Itemised invoices with VAT']],
+      ['QUESTION: Is there a darker side?', 'UNDERGROUND GARAGE', "An optional underground garage handles trackers, plates and chassis numbers, which is how Northgate Boosting crews get trackers removed.", ['Optional', 'Trackers, plates and chassis numbers', 'Tracker removal for Northgate Boosting']],
+    ],
+    specs: {
+      Frameworks: 'Qbox, QBCore, ESX',
+      Dependencies: 'OneSync, ox_lib, oxmysql',
+      Target: 'ox_target or qb-target',
+      Inventory: 'ox_inventory or qb-inventory',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Northgate Police, Boosting and Organisations',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    ensure: 'ensure ox_lib\nensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ox_target\nensure ox_inventory\nensure ng_mechanic',
+    install: [true, 'Follow the README in the download to place your first garage in game.'],
+    dev: { server: "exports.ng_mechanic:GetInspection(plate)   -- MOT result, always a table\nexports.ng_mechanic:GetIdentity(plate)     -- { vin, tampered } or nil\nexports.ng_mechanic:RequestRecovery({ plate = plate, reason = reason })\nexports.ng_mechanic:GetImpounded(plate)    -- list of impounds, {} if none\nexports.ng_mechanic:ReleaseImpound(plate)\nexports.ng_mechanic:IsMechanic(src)" },
+    faq: [['Is 1.0.0 an update to the old Mechanic?', 'No. 1.0.0 is a full rewrite with new features, so treat it as a new script and follow the install steps again.'], ['Is the garage brand real?', 'No. The default brand, Kestrel Motor Works, is fictional and can be changed.']],
+    links: [[7822914, 'MOT, VIN and impounds show on the Police MDT'], [7910248, 'Removes Boosting trackers'], [7910250, 'Mechanic work gives Organisations XP']],
+  },
+
+  // ------------------------------------------------------------------ Builder
+  7910241: {
+    key: 'builder', resource: 'ng_builder', icon: 'grid', cat: 'server', version: '1.0.1',
+    covers: ['assets/covers/builder.jpg', 'assets/covers/builder-sq.jpg'],
+    frameworks: ['Standalone', 'QBCore', 'Qbox', 'ESX'],
+    tagline: 'Build maps in game with your whole team, no restarts',
+    headline: ['BUILD MAPS IN GAME.', 'NO CODEWALKER.'],
+    intro: [
+      "Build maps in game, with your whole team at once. No CodeWalker and no restarts: place, brush, move and turn props with a full 3D gizmo, snapping and a live preview.",
+      "Several builders work at the same time, with locking so nobody overwrites each other. Every action is checked on the server, and it does almost no work when nobody is building."],
+    highlights: ['Full 3D gizmo, brush, snapping, live preview', 'Several builders at once, with locking', 'Every action checked on the server'],
+    quick: [
+      ['grid', '3D gizmo', ['Place, move and turn props', 'Brush and snapping', 'Live preview']],
+      ['users', 'Build together', ['Several builders at once', 'Locking so nobody overwrites']],
+      ['layers', 'Projects and maps', ['Admin-only maps', 'Hide world props']],
+      ['key', 'Doors and lights', ['Doors work with ox_doorlock', 'Lights']],
+      ['undo', 'Undo and redo', ['Prop thumbnails', 'Export and import']],
+      ['lock', 'Permissions', ['Admin, Builder, View', 'By ACE, job or group']],
+      ['shield', 'Checked on the server', ['Every action checked', 'Almost no work when idle']],
+      ['settings', 'Open files', ['Config, locales and bridges open', 'Standalone or any framework']],
+    ],
+    rows: [
+      ['QUESTION: Do I still need CodeWalker?', 'BUILD IN GAME', "Place, brush, move and turn props with a full 3D gizmo, snapping and a live preview, right in the game. No CodeWalker, no restarts.", ['Full 3D gizmo', 'Brush and snapping', 'Live preview']],
+      ['QUESTION: Can my team build together?', 'SEVERAL BUILDERS AT ONCE', "Your whole team can build at the same time. Locking stops two people overwriting each other's work.", ['Several builders at once', 'Locking']],
+      ['QUESTION: How is the work organised?', 'PROJECTS AND MAPS', "Work is split into projects and maps. Some maps can be admin-only, and world props can be hidden to make room.", ['Projects and maps', 'Admin-only maps', 'World prop hiding']],
+      ['QUESTION: Can I add doors and lights?', 'DOORS AND LIGHTS', "Doors work with ox_doorlock, and lights can be placed as part of a map.", ['Doors with ox_doorlock', 'Lights']],
+      ['QUESTION: What if I make a mistake?', 'UNDO, THUMBNAILS, EXPORT', "Undo and redo, prop thumbnails to find the right prop, and export and import to move maps around.", ['Undo and redo', 'Prop thumbnails', 'Export and import']],
+      ['QUESTION: Who can build?', 'THREE PERMISSION LEVELS', "Admin, Builder and View, given by ACE, job or group. Every action is checked on the server, and it does almost no work when nobody is building.", ['Admin, Builder, View', 'ACE, job or group', 'Checked on the server']],
+    ],
+    specs: {
+      Frameworks: 'Standalone, QBCore, Qbox, ESX',
+      Dependencies: 'ox_lib, oxmysql',
+      Optional: 'ox_doorlock (for doors)',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    ensure: 'ensure ox_lib\nensure oxmysql\nensure ox_doorlock   # optional, for doors\nensure ng_builder',
+    install: [true, 'Give yourself the Admin level by ACE, job or group, then follow the README in the download to start your first project.'],
+    faq: [['Can several people build at once?', 'Yes. Locking stops builders overwriting each other.'], ['Does it need a framework?', 'No. It runs standalone, or with QBCore, Qbox or ESX.']],
+  },
+
+  // ------------------------------------------------------------------ Boosting
+  7910248: {
+    key: 'boosting', resource: 'ng_boosting', icon: 'car', cat: 'crime', version: '1.1.3',
+    covers: ['assets/covers/boosting.jpg', 'assets/covers/boosting-sq.jpg'],
+    frameworks: ['Qbox', 'QBCore', 'ESX'],
+    tagline: 'Contracts, relay thefts, cloned plates and chop shops',
+    headline: ['CONTRACTS, RELAYS', 'AND CHOP SHOPS.'],
+    intro: [
+      "Boosting, British style. A boosting tablet with contract classes, levels and a market, then relay thefts, hacking minigames and live trackers the crew has to kill before the drop.",
+      "Cloned plates, chop shops and drop-offs finish the job, and real car pictures show on the tablet from a built-in thumbnail maker. Police get alerts with the plate, model and camera."],
+    highlights: ['Tablet with classes, levels and a market', 'Relay thefts, hacking and live trackers', 'Police alerts with plate, model and camera'],
+    quick: [
+      ['tablet', 'Boosting tablet', ['Contract classes', 'Levels', 'A market']],
+      ['radio', 'Relay thefts', ['Relay thefts', 'Hacking minigames']],
+      ['map', 'Live trackers', ['The crew has to kill them']],
+      ['plate', 'Cloned plates', ['Chop shops', 'Drop-offs']],
+      ['cam', 'Real car pictures', ['Built-in thumbnail maker']],
+      ['badge', 'Police alerts', ['Plate, model and camera', 'Northgate Police, ps-dispatch, cd_dispatch, qs-dispatch']],
+      ['star', 'Works with Northgate', ['XP for Organisations', 'Tracker removal at Mechanic']],
+      ['settings', 'Open files', ['Config, locales and bridges open', 'Free updates for 12 months']],
+    ],
+    rows: [
+      ['QUESTION: Where do crews get work?', 'THE BOOSTING TABLET', "Contracts come in on a tablet with classes and levels, and a market where contracts change hands.", ['Contract classes', 'Levels', 'A market']],
+      ['QUESTION: How do they get into the car?', 'RELAY THEFTS AND HACKING', "Relay thefts and hacking minigames get the car open and away.", ['Relay thefts', 'Hacking minigames']],
+      ['QUESTION: What stops an easy getaway?', 'LIVE TRACKERS', "Cars carry live trackers the crew has to kill. With Northgate Mechanic, an underground garage can remove them.", ['Live trackers', 'Tracker removal with Northgate Mechanic']],
+      ['QUESTION: What happens to the car?', 'CLONED PLATES AND CHOP SHOPS', "Cloned plates, chop shops and drop-offs end each job.", ['Cloned plates', 'Chop shops', 'Drop-offs']],
+      ['QUESTION: Will the tablet show the real car?', 'REAL CAR PICTURES', "The tablet shows real pictures of each car, made by the built-in thumbnail maker.", ['Built-in thumbnail maker']],
+      ['QUESTION: Do the police get told?', 'POLICE ALERTS', "Alerts carry the plate, model and a camera, and go to Northgate Police, ps-dispatch, cd_dispatch or qs-dispatch.", ['Plate, model and camera', 'Four dispatch scripts supported']],
+      ['QUESTION: Does it work with other Northgate scripts?', 'BUILT TO WORK TOGETHER', "Boosting gives XP to Northgate Organisations, and Northgate Mechanic removes trackers.", ['XP for Organisations', 'Tracker removal at Mechanic']],
+    ],
+    specs: {
+      Frameworks: 'Qbox, QBCore, ESX',
+      Dependencies: 'OneSync, ox_lib, oxmysql',
+      Optional: 'ox_inventory or qb-inventory, vehicle keys, target',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Northgate Police, Organisations and Mechanic; ps-dispatch, cd_dispatch, qs-dispatch',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    ensure: 'ensure ox_lib\nensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ng_boosting',
+    install: [true, 'Follow the README in the download to set up contracts and drop-offs.'],
+    faq: [['Which dispatch scripts get alerts?', 'Northgate Police, ps-dispatch, cd_dispatch and qs-dispatch.'], ['Do I need Northgate Organisations?', 'No. Organisations only adds XP from boosting jobs.']],
+    links: [[7822914, 'Thefts land on the Police dispatch board'], [7910250, 'Boosting jobs give Organisations XP'], [7822917, 'Mechanic removes trackers']],
+  },
+
+  // ------------------------------------------------------------------ Robberies
+  7822915: {
+    key: 'robberies', resource: 'ng_robberies', icon: 'mask', cat: 'crime', version: '1.1.0',
+    covers: ['assets/covers/robberies.jpg', 'assets/covers/robberies-sq.jpg'],
+    frameworks: ['QBCore', 'Qbox', 'ESX'],
+    tagline: 'Every robbery, on any map',
+    headline: ['EVERY ROBBERY.', 'ON ANY MAP.'],
+    intro: [
+      "Store tills and safes, ATMs, Vangelico, all six Fleeca vaults and house burglaries. It uses GTA's own tills, safes, ATMs, cases and vault doors, so it works on any map straight away.",
+      "Eight minigames with three difficulties each, police alerts, and 81 settings you change live in game with /robsettings."],
+    highlights: ['Stores, ATMs, Vangelico, Fleeca, houses', '8 minigames, three difficulties each', 'Works on any map, no MLOs'],
+    stats: [['19', 'stores ready'], ['6', 'Fleeca banks'], ['8', 'minigames'], ['81', 'in-game settings']],
+    quick: [
+      ['cash', 'Stores', ['Lockpick the till', 'Crack the safe dial by feel']],
+      ['card', 'ATMs', ['Brute-force any ATM in the world']],
+      ['star', 'Vangelico', ['Smash the cases', 'They stay smashed for everyone']],
+      ['lock', 'Fleeca vaults', ['Thermite and hack the door', 'Drill the deposit boxes']],
+      ['home', 'House burglary', ['At night', 'Any search can wake someone']],
+      ['grid', '8 minigames', ['Three difficulties each', 'Robberies can chain several']],
+      ['badge', 'Police', ['Police count checked first', 'Police can\'t rob']],
+      ['settings', '81 live settings', ['/robsettings', 'Every type on its own']],
+    ],
+    rows: [
+      ['QUESTION: Which stores can be robbed?', 'STORE TILLS AND SAFES', "Any 24/7, LTD or liquor store. Lockpick the till, then crack the safe dial by feel.", ['19 stores ready', 'Till and safe', 'Cooldown per place and per player']],
+      ['QUESTION: Can players hit ATMs?', 'ATMS', "Brute-force any ATM in the world.", ['Any ATM on the map']],
+      ['QUESTION: What about the jewellery store?', 'VANGELICO', "Smash the cases with a weapon. They stay smashed for everyone until the cooldown ends.", ['Jewellery items with chances', 'Cases stay smashed for everyone']],
+      ['QUESTION: Are the banks in?', 'FLEECA VAULTS', "All six Fleeca vaults. Thermite and hack the vault door, which really swings open for everyone, then drill the deposit boxes.", ['6 Fleeca banks', 'Thermite, hack and drill']],
+      ['QUESTION: Can players burgle houses?', 'HOUSE BURGLARY', "At night, lockpick the door and search a private copy of a GTA apartment. Any search can wake someone. Houses are added in game with /robadmin by standing at a front door.", ['Night hours you set', 'Private interiors per group', 'Search loot with chances']],
+      ['QUESTION: Is it just one minigame?', '8 MINIGAMES', "Lockpick, hotwire, ring, safe dial, drill, hack, thermite and bruteforce, each with three difficulties. Robberies can chain several.", ['Three difficulties each', 'Chained minigames']],
+      ['QUESTION: How do police get involved?', 'POLICE', "The police count is checked before anything starts, and alerts go to Northgate Police, ps-dispatch, cd_dispatch or a simple map alert. Police can't rob.", ['Police needed per robbery type', 'Alerts to Northgate Police and others', 'Time taken checked on the server']],
+    ],
+    specs: {
+      Frameworks: 'QBCore, Qbox, ESX',
+      Dependencies: 'Your framework',
+      Inventory: 'ox_inventory, qb-inventory, qs-inventory, ps-inventory, lj-inventory, ESX',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Northgate Police, ps-dispatch, cd_dispatch, built-in alert',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    commands: [['E', 'E', 'Start a robbery or search'], ['/robadmin', '', 'Add houses (admins)'], ['/robsettings', '', 'Owner settings'], ['ng_robberies_reset', 'console', 'Clear every cooldown, vault and smashed case']],
+    ensure: 'ensure qbx_core     # or qb-core / es_extended\nensure ox_inventory # your inventory\nensure ng_police    # if you use it\nensure ng_robberies',
+    install: [false, 'Give yourself owner access with the northgate.owner ace, then /robadmin to add houses and /robsettings for everything else.'],
+    sqlNote: 'No SQL to run.',
+    faq: [['Do I need MLOs?', 'No. Everything uses GTA\'s own objects and interiors.'], ['Can I turn off one type?', 'Yes, every type can be switched off on its own.']],
+    links: [[7822914, 'Robbery alerts land on the Police dispatch board']],
+  },
+
+  // ------------------------------------------------------------------ Vehicle Shop
+  7822475: {
+    key: 'vehicleshop', resource: 'ng_vehicleshop', icon: 'car', cat: 'vehicles', version: '1.1.1',
+    covers: ['assets/covers/vehicleshop.jpg', 'assets/covers/vehicleshop-sq.jpg'],
+    frameworks: ['QBCore', 'Qbox', 'ESX'],
+    tagline: 'Showrooms, finance and tuning in one script',
+    headline: ['SHOWROOMS, FINANCE', 'AND TUNING.'],
+    intro: [
+      "Dealerships with a live 3D showroom, test drives and finance, plus mechanic shops for performance and visual upgrades.",
+      "Five dealerships and five mechanic shops come ready, you can add more in game, and every car from your framework imports in one click."],
+    highlights: ['3D showroom: spin, zoom, compare two cars', 'Finance with automatic payments', 'Mechanic shops for every upgrade'],
+    stats: [['5', 'dealerships included'], ['5', 'mechanic shops included'], ['39', 'in-game settings']],
+    quick: [
+      ['car', '3D showroom', ['Spin and zoom the real car', 'Pick colours', 'Compare two side by side']],
+      ['clock', 'Test drives', ['Timed', 'Their own plates']],
+      ['cash', 'Finance', ['Down payment', 'Automatic payments from the bank', 'Missed payments take the car back']],
+      ['wrench', 'Mechanic shops', ['Engine, brakes, gearbox, turbo', 'Paint, wheels, body, tint, plates']],
+      ['refresh', 'Sell back', ['At a dealership\'s sell spot', 'For part of the price']],
+      ['tablet', 'Admin menu', ['Sales overview and stock', 'Locations placed in game', 'Logs']],
+      ['download', '1-click import', ['Every car from your framework', 'Add cars by spawn name']],
+      ['settings', '39 live settings', ['/shopsettings', 'No restart needed']],
+    ],
+    rows: [
+      ['QUESTION: Can buyers see the car first?', '3D SHOWROOM', "Spin and zoom the real car, pick colours and compare two cars side by side.", ['Real car in 3D', 'Colours', 'Side by side']],
+      ['QUESTION: Are there test drives?', 'TEST DRIVES', "Timed test drives with their own plates. You set the length in game.", ['Timed', 'Their own plates']],
+      ['QUESTION: Can players pay over time?', 'FINANCE', "A down payment, then automatic payments from the bank every few real hours, taken when the player is next online if they were away. Missed payments take the car back.", ['Plans with interest', '/finance to pay early or pay off', 'Financed cars can\'t be sold back until paid off']],
+      ['QUESTION: What about upgrades?', 'MECHANIC SHOPS', "Three Los Santos Customs, Benny's and Beeker's Garage are included. Every change shows on the car straight away and paying saves it.", ['Performance priced as a % of the car', 'Per-shop price multiplier', 'Repairs cost less the less damaged the car is']],
+      ['QUESTION: Which dealerships come with it?', 'FIVE DEALERSHIPS', "Premium Deluxe Motorsport, Luxury Autos, Puerto Del Sol Marina, LSIA Aircraft Sales and La Mesa Commercial Vehicles, each with its own categories and stock.", ['Stock per car', 'Delivery outside or to a garage', 'Limit a location to jobs, gangs or citizen IDs']],
+      ['QUESTION: How do I add my cars?', 'ADMIN AND IMPORT', "/shopadmin gives a sales overview, the catalogue with stock, locations placed in game and logs. Add cars by spawn name, or import every car from your framework in one click.", ['Spawn names checked as you type', 'One-click import', 'Discord webhook']],
+    ],
+    specs: {
+      Frameworks: 'QBCore, Qbox, ESX',
+      Dependencies: 'oxmysql and your framework',
+      Optional: 'Game build 2699+ for the Luxury Autos interior',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'qbx_vehiclekeys, qb-vehiclekeys, wasabi_carlock, MrNewbVehicleKeys, Renewed-Vehiclekeys, qs-vehiclekeys; ox_fuel, LegacyFuel, cdn-fuel, ps-fuel, lc_fuel',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    commands: [['E', 'E', 'Open a dealership or mechanic shop'], ['/finance', '', 'Your finance contracts'], ['/shopadmin', '', 'Admin menu'], ['/shopsettings', '', 'Owner settings']],
+    ensure: 'ensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ng_vehicleshop\nadd_ace group.admin ng_vehicleshop.admin allow',
+    install: [false, 'Use /shopadmin to check the starter catalogue and place your dealerships.'],
+    sqlNote: 'No SQL to run: the tables and a starter catalogue are made for you.',
+    faq: [['Does it work with my garage script?', 'Yes. Bought cars go into your framework\'s normal vehicle table, so any garage sees them.'], ['Can I add add-on cars?', 'Yes, by spawn name in /shopadmin, or import every car from your framework at once.']],
+    links: [[7817100, 'Bought cars show up in Northgate Garages']],
+  },
+
+  // ------------------------------------------------------------------ Garages
+  7817100: {
+    key: 'garages', resource: 'ng_garages', icon: 'garage', cat: 'vehicles', version: '1.2.1',
+    covers: ['assets/covers/garages.jpg', 'assets/covers/garages-sq.jpg'],
+    frameworks: ['QBCore', 'Qbox', 'ESX'],
+    tagline: 'See the real car before you take it out',
+    headline: ['SEE THE REAL CAR', 'BEFORE YOU TAKE IT OUT.'],
+    intro: [
+      "Garages, impound lots and rentals with a live 3D preview: the actual model, colours and mods parked in front of you.",
+      "Create everything in game, share fleets with your gang or job, and sell cars to other players safely. Players keep all their vehicles: it uses your framework's own vehicle table."],
+    highlights: ['Live 3D preview of the real car', 'Garages built in game with /garageadmin', 'Safe car trading, checked twice'],
+    stats: [['6', 'key scripts supported'], ['5', 'fuel scripts supported'], ['50', 'in-game settings']],
+    quick: [
+      ['car', 'Live preview', ['The real car in the bay', 'Drag to spin it']],
+      ['settings', 'Built in game', ['/garageadmin', 'Spawns, preview spot, NPC, blip']],
+      ['users', 'Shared fleets', ['Jobs, gangs or citizen IDs', 'Gang cars, motor pools, vans']],
+      ['clock', 'Rentals', ['Prices and time limits', 'Refunds on return']],
+      ['cash', 'Safe trading', ['30 seconds to accept', 'Checked twice on the server']],
+      ['lock', 'Impound', ['/impound [fee]', 'Recover destroyed cars']],
+      ['list', 'Garage menu', ['Search by name or plate', 'Condition and stats']],
+      ['star', 'Your look', ['Theme colours and logo', 'Ready-made themes']],
+    ],
+    rows: [
+      ['QUESTION: Can players see their car before taking it?', 'LIVE 3D PREVIEW', "Browse your cars and the real one appears in the bay, with its model, colours and mods. Drag to spin it, press Enter to take it out.", ['The actual car', 'Drag to spin', 'Enter to take it out']],
+      ['QUESTION: Do I edit coordinates in a file?', 'BUILT IN GAME', "/garageadmin: walk to a spot and press E. Add spawn points, the preview spot, an NPC, a blip and access.", ['Cars, boats and aircraft', 'Public, job, gang and private garages', 'Impound lots with fees']],
+      ['QUESTION: Can a gang share cars?', 'SHARED FLEETS', "Give a garage jobs, gangs or citizen IDs and set it as shared: gang cars, a police motor pool, company vans.", ['Anyone with access takes any car stored there']],
+      ['QUESTION: Are rentals included?', 'RENTALS', "Rental points with prices, the live preview, time limits and refunds on return.", ['Prices and time limits', 'Refunds on return']],
+      ['QUESTION: Can players sell cars to each other?', 'SAFE TRADING', "Give or sell a car to a nearby player. They get 30 seconds to accept, and the server checks everything twice.", ['30 seconds to accept', 'Sales checked again when the buyer accepts', 'Money only taken once the car has spawned']],
+      ['QUESTION: What about impounds and lost cars?', 'IMPOUND AND LOST CARS', "/impound [fee] for police and mechanics. Destroyed cars can be recovered at the impound lot, and you choose what happens to cars left out after a restart.", ['Impound, lost-car and transfer fees', 'A car can never be out twice']],
+      ['QUESTION: Can I make it match my server?', 'YOUR LOOK', "Accent, background, rows, borders, text and status colours, corner roundness, left or right side, size and your own logo, with ready-made themes.", ['Purple, red, green, gold and mono themes', 'Your own logo']],
+    ],
+    specs: {
+      Frameworks: 'QBCore, Qbox, ESX',
+      Dependencies: 'oxmysql, OneSync, your framework',
+      Target: 'ox_target, qb-target',
+      Optional: 'Text prompts: ox_lib, QBCore DrawText, esx_textui',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Northgate Keys, qbx_vehiclekeys, qb-vehiclekeys, wasabi_carlock, MrNewbVehicleKeys, Renewed-Vehiclekeys, qs-vehiclekeys; ox_fuel, LegacyFuel, cdn-fuel, ps-fuel, lc_fuel',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    commands: [['E', 'E', 'Open a garage, store a vehicle'], ['/garageadmin', '', 'Admin menu'], ['/impound [fee]', '', 'Police and mechanics: impound the vehicle next to you'], ['/garagesettings', '', 'Owner settings']],
+    ensure: 'ensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ng_keys      # or your keys script\nensure ng_garages',
+    install: [false, 'Stop any other garage script, then use /garageadmin to add garages and rentals.'],
+    sqlNote: 'No SQL to run: it uses your framework\'s own vehicle table.',
+    faq: [['Do add-on cars work?', 'Yes. Every car a player owns is listed, as long as it is streamed on your server. Name them in game if they show a code.'], ['Will my players lose their cars?', 'No. It uses player_vehicles / owned_vehicles, so every car stays.'], ['Can I use my own logo and colours?', 'Yes, all from the theme settings.']],
+    links: [[7822916, 'Works with Northgate Keys'], [7822475, 'Cars bought at the Vehicle Shop show up here']],
+  },
+
+  // ------------------------------------------------------------------ Fuel
+  7910245: {
+    key: 'fuel', resource: 'ng_fuel', icon: 'fuel', cat: 'jobs', version: '1.1.2',
+    covers: ['assets/covers/fuel.jpg', 'assets/covers/fuel-sq.jpg'],
+    frameworks: ['QBCore', 'Qbox', 'ESX'],
+    tagline: 'UK-style fuel and EV charging, with stations players own',
+    headline: ['FUEL AND EV CHARGING.', 'STATIONS PLAYERS OWN.'],
+    intro: [
+      "UK-style fuel and EV charging. Pay at the pump or the kiosk with a real nozzle and hose, in litres and pounds (all configurable), with unleaded, super, diesel and EV chargers, and damage for the wrong fuel.",
+      "Players own the stations: prices, staff, stock, upgrades and a treasury. Owners restock by tanker or post the fuel run as a job for any driver, and drive-offs alert the police."],
+    highlights: ['Pump or kiosk, real nozzle and hose', 'Ownable stations with stock and staff', 'Drive-off alerts to the police'],
+    quick: [
+      ['fuel', 'Pay at the pump', ['Or at the kiosk', 'Real nozzle and hose', 'Litres and pounds']],
+      ['bolt', 'Four fuels', ['Unleaded, super, diesel, EV', 'Wrong-fuel damage']],
+      ['home', 'Ownable stations', ['Prices and staff', 'Stock and upgrades', 'A treasury']],
+      ['truck', 'Fuel runs', ['Restock by tanker', 'Or post it as a job']],
+      ['box', 'Jerry cans', ['Carry fuel to a car']],
+      ['badge', 'Drive-off alerts', ['Northgate Police', 'ps-dispatch, cd_dispatch']],
+      ['plug', 'Exports', ['For other scripts']],
+      ['settings', 'Open files', ['Config, locales and bridges open', 'Free updates for 12 months']],
+    ],
+    rows: [
+      ['QUESTION: How do players fill up?', 'PUMP OR KIOSK', "Pay at the pump or the kiosk, with a real nozzle and hose. Litres and pounds by default, and all of it configurable.", ['Pump or kiosk', 'Real nozzle and hose', 'Litres and pounds, configurable']],
+      ['QUESTION: Are there different fuels?', 'UNLEADED, SUPER, DIESEL, EV', "Unleaded, super, diesel and EV chargers. Put the wrong fuel in and the car takes damage.", ['EV chargers', 'Wrong-fuel damage']],
+      ['QUESTION: Can players own a station?', 'OWNABLE STATIONS', "Owners set prices, hire staff, manage stock, buy upgrades and run the treasury.", ['Prices and staff', 'Stock and upgrades', 'Treasury']],
+      ['QUESTION: Where does the fuel come from?', 'FUEL RUNS', "Owners restock by tanker, or post the run as a job for any driver.", ['Tanker runs', 'Posted as a job for any driver']],
+      ['QUESTION: What if someone drives off?', 'DRIVE-OFF ALERTS', "Drive-offs alert the police through Northgate Police, ps-dispatch or cd_dispatch. Jerry cans are in too.", ['Northgate Police, ps-dispatch, cd_dispatch', 'Jerry cans']],
+      ['QUESTION: Can my other scripts use it?', 'EXPORTS', "Exports let other scripts read and change fuel.", ['Exports for other scripts']],
+    ],
+    specs: {
+      Frameworks: 'QBCore, Qbox, ESX Legacy',
+      Dependencies: 'OneSync, ox_lib, oxmysql',
+      Target: 'ox_target or qb-target (optional)',
+      Inventory: 'ox_inventory or qb-inventory (optional)',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Northgate Police, ps-dispatch, cd_dispatch',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    ensure: 'ensure ox_lib\nensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ng_fuel',
+    install: [true, 'Stop any other fuel script, then follow the README in the download to set up your stations.'],
+    faq: [['Can I use gallons instead of litres?', 'Units and currency are configurable.'], ['Which dispatch scripts get drive-off alerts?', 'Northgate Police, ps-dispatch and cd_dispatch.']],
+    links: [[7822914, 'Drive-offs land on the Police dispatch board']],
+  },
+
+  // ------------------------------------------------------------------ Keys
+  7822916: {
+    key: 'keys', resource: 'ng_keys', icon: 'key', cat: 'vehicles', version: '1.1.1',
+    covers: ['assets/covers/keys.jpg', 'assets/covers/keys-sq.jpg'],
+    frameworks: ['QBCore', 'Qbox', 'ESX'],
+    tagline: 'Keys, locks and getaway cars',
+    headline: ['KEYS, LOCKS', 'AND GETAWAY CARS.'],
+    intro: [
+      "Lock and unlock, engines that need keys, hotwiring, lockpicking, locked street cars and carjacking at gunpoint.",
+      "Job cars share keys by plate, and other scripts can give keys with the usual events, so it drops in where your old keys script was."],
+    highlights: ['L locks, G starts the engine, H hotwires', 'Lockpicking with a real tension wrench', 'Works with the usual vehiclekeys events'],
+    stats: [['3', 'keys: L, G and H'], ['2', 'ways to steal'], ['3', 'job plate prefixes'], ['20', 'in-game settings']],
+    quick: [
+      ['lock', 'Lock and unlock', ['L with the key fob animation', 'Lights and sound']],
+      ['key', 'Engine needs keys', ['G turns it on or off', 'No keys, no engine']],
+      ['bolt', 'Hotwiring', ['H in a car without keys', 'Strip and connect the wires']],
+      ['wrench', 'Lockpicking', ['Set each pin in order', 'The pick might break']],
+      ['help', 'New players', ['Short hints the first few times']],
+      ['car', 'Street cars', ['Parked cars can be locked', 'Carjack NPC drivers at gunpoint']],
+      ['users', 'Give keys', ['/givekeys to the closest player', 'Job cars share keys by plate']],
+      ['settings', '20 live settings', ['/keysettings', 'No restart needed']],
+    ],
+    rows: [
+      ['QUESTION: How do players lock their car?', 'LOCK AND UNLOCK', "L locks and unlocks with the key fob animation, lights and sound. Owners always have keys to their own cars.", ['Key fob animation', 'Lights and sound']],
+      ['QUESTION: Can anyone drive off in any car?', 'ENGINE NEEDS KEYS', "G turns the engine on or off. No keys, no engine. You choose which vehicle classes skip keys, like bicycles.", ['No keys, no engine', 'Classes that need no keys']],
+      ['QUESTION: How do thieves start a car?', 'HOTWIRING', "Press H in a car without keys: strip the wires, connect the right ones, then crank the engine. It can't be rushed.", ['Time and difficulty settings', 'Chance of a police alert']],
+      ['QUESTION: Is lockpicking a real minigame?', 'LOCKPICKING', "Set each pin in the right order with a real tension wrench. Fail and the pick might break.", ['Lockpick item optional', 'Chance to break']],
+      ['QUESTION: What about NPC cars?', 'STREET CARS AND CARJACKING', "Parked cars can be locked. Aim a gun at a driver long enough and they hand over the keys. Carjacking only works on NPC drivers.", ['Locked street cars', 'Carjacking NPC drivers']],
+      ['QUESTION: Will my other scripts still give keys?', 'WORKS WITH YOUR SCRIPTS', "Job cars share keys by plate start (LSPD, EMS, MECH), and other scripts give keys through the usual events or exports.", ['vehiclekeys:client:SetOwner', 'qb-vehiclekeys:server:AcquireVehicleKeys', 'Works with Northgate Garages']],
+    ],
+    specs: {
+      Frameworks: 'QBCore, Qbox, ESX',
+      Dependencies: 'oxmysql and your framework',
+      Optional: 'A lockpick item',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      'Works with': 'Northgate Garages; vehiclekeys:client:SetOwner, qb-vehiclekeys:server:AcquireVehicleKeys',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    commands: [['Lock', 'L', 'Lock or unlock the closest vehicle'], ['Engine', 'G', 'Engine on or off'], ['Hotwire', 'H', 'Hotwire the car you\'re in'], ['/lockpick', '', 'Pick the closest locked car'], ['/givekeys [id]', '', 'Give keys to a player'], ['/keysettings', '', 'Owner settings']],
+    ensure: 'ensure oxmysql\nensure qbx_core     # or qb-core / es_extended\nensure ng_keys',
+    install: [false, 'Stop any other keys script, point your lockpick item at ng_keys:client:lockpick, then /keysettings.'],
+    sqlNote: 'No SQL to run.',
+    faq: [['Do my other scripts\' keys still work?', 'Yes. The usual vehiclekeys events give keys through Northgate Keys.'], ['Do bicycles need keys?', 'No, and you can choose which vehicle classes skip keys.']],
+    links: [[7817100, 'Works with Northgate Garages']],
+  },
+
+  // ------------------------------------------------------------------ HUD (free)
+  7814841: {
+    key: 'hud', resource: 'ng_hud', icon: 'gauge', cat: 'server', version: '2.3.1',
+    covers: ['assets/covers/hud.jpg', 'assets/covers/hud-sq.jpg'],
+    frameworks: ['QBCore', 'Qbox', 'ESX', 'Standalone'],
+    tagline: 'A free HUD your players build themselves',
+    headline: ['A HUD YOUR PLAYERS', 'BUILD THEMSELVES.'],
+    intro: [
+      "Status icons, speedometers for every vehicle type, info cards and a death screen. Every player sets it up their way in game, and the server owner changes the defaults without touching a file.",
+      "It's free, with 83 settings you change live in game with /hudsettings."],
+    highlights: ['Drag, resize or hide any part', 'Speedometers for cars, bikes, boats, aircraft', 'Built-in seatbelt and stress'],
+    stats: [['5', 'status styles'], ['3', 'speedometers'], ['4', 'vehicle types'], ['83', 'in-game settings']],
+    quick: [
+      ['settings', 'Player menu', ['/hud or F7', 'Saved on each player\'s PC']],
+      ['grid', 'Edit mode', ['Drag to move', 'Scroll to resize', 'Right-click to hide']],
+      ['gauge', 'Every vehicle', ['Cars, bikes, boats, aircraft', 'Knots and altitude']],
+      ['lock', 'Seatbelt', ['Buckle with B', 'Ejection in crashes']],
+      ['bolt', 'Stress', ['Shooting and speeding', 'qb-hud stress events work']],
+      ['warn', 'Death screen', ['Countdown ring', 'Medics on duty']],
+      ['list', 'Info cards', ['Job, cash, bank', 'Radio, weapon and ammo']],
+      ['star', 'Five styles', ['Hexagon, Circle, Square, Bars, Fill', 'Colour picker']],
+    ],
+    rows: [
+      ['QUESTION: Can every player have their own HUD?', 'PLAYER SETTINGS MENU', "/hud or F7 opens a full menu. Each player's choices are saved on their own PC.", ['Five styles: Hexagon, Circle, Square, Bars and Fill', 'Colour picker for every stat']],
+      ['QUESTION: Can players move things around?', 'EDIT MODE', "Drag any part of the HUD to move it, scroll to resize it, right-click to hide it.", ['Drag, resize, hide']],
+      ['QUESTION: Does it work in boats and planes?', 'EVERY VEHICLE COVERED', "Separate speedometers for cars, motorbikes, boats and aircraft, with knots and altitude where it makes sense.", ['Classic ring, Street digital and Analogue needle', 'mph or km/h', 'Fuel and engine readouts']],
+      ['QUESTION: Is there a seatbelt?', 'BUILT-IN SEATBELT', "Buckle with B, can't climb out while belted, ejection in crashes and warning beeps. Turn it off to use your own seatbelt script.", ['Buckle with B', 'Ejection in crashes']],
+      ['QUESTION: What about stress?', 'BUILT-IN STRESS', "Shooting and speeding raise stress, with camera shake and blur. qb-hud's stress events keep working.", ['Camera shake and blur', 'qb-hud stress events']],
+      ['QUESTION: What do players see when they go down?', 'DEATH SCREEN', "A heartbeat line, a countdown ring, help and respawn prompts and the number of medics on duty. Works with qbx_medical, qb-ambulancejob and esx_ambulancejob.", ['Optional colour drain', '/deathscreenpreview for admins']],
+    ],
+    specs: {
+      Frameworks: 'QBCore, Qbox, ESX, Standalone',
+      Dependencies: 'None (a framework, or standalone)',
+      Optional: 'pma-voice; qbx_medical, qb-ambulancejob, esx_ambulancejob',
+      Languages: 'English, with open locale files',
+      Escrow: 'Config, locales and bridges open',
+      Delivery: 'Instant via the Cfx.re Portal',
+    },
+    commands: [['/hud', 'F7', 'Open the settings menu'], ['/togglehud', '', 'Hide or show the whole HUD'], ['/seatbelt', 'B', 'Buckle or unbuckle (built-in seatbelt)'], ['/hudsettings', '', 'Owner settings'], ['/deathscreenpreview', '', 'Admins: preview the death screen']],
+    ensure: 'ensure qbx_core     # or qb-core / es_extended\nensure ng_hud',
+    install: [false, 'Stop any other HUD (for example qb-hud), restart and press F7. Owners use /hudsettings.'],
+    sqlNote: 'No SQL to run.',
+    faq: [['Is it really free?', 'Yes. Claim it at £0 on Tebex and it goes to your Cfx.re account.'], ['Will it clash with my seatbelt script?', 'Set the built-in seatbelt off and it uses your own script\'s event instead.']],
+  },
 
   // ------------------------------------------------------------------ end
   },
+
+  // The Complete Pack page. The scripts inside it come from config.js -> bundle.ids.
+  pack: {
+    key: 'pack', icon: 'layers', covers: ['assets/covers/pack.jpg', 'assets/covers/pack-sq.jpg'],
+    frameworks: ['QBCore', 'Qbox', 'ESX'],
+    tagline: 'Every paid Northgate script in one checkout',
+  },
+
   // What changed in each release, newest first. [date, Tebex package id, version, [changes]]
   changelog: [
+    ['2026-12-25', 7822914, '1.0.4', ['Released on Tebex']],
+    ['2026-12-25', 7910250, '1.0.0', ['Released on Tebex']],
+    ['2026-12-25', 7822917, '1.0.0', ['Released on Tebex', 'Rebuilt from scratch: garages, wear on 13 parts, MOTs, parts, tuning and recovery']],
+    ['2026-12-25', 7910241, '1.0.1', ['Released on Tebex']],
+    ['2026-12-25', 7910248, '1.1.3', ['Released on Tebex']],
+    ['2026-12-25', 7910245, '1.1.2', ['Released on Tebex']],
     ['2026-11-25', 7822918, '1.2.2', ['Store furniture to use again in any of your homes', 'Sell placed or stored furniture back for half its price', 'Selling a house moves its furniture into your storage instead of losing it', 'Doors keep working after leaving through the exit point', '/house finds the home you are standing in after a restart or reconnect']],
     ['2026-11-25', 7822519, '1.4.2', ['Noclip speed on the mouse wheel, down to walking pace for filming', 'Noclip starts and stops smoothly', 'Noclip moves at the same speed at any FPS']],
     ['2026-11-20', 7822918, '1.1.2', ['G always takes you out of a house, even after reconnecting inside one', 'If you log out inside a home you can still leave it when you come back']],
     ['2026-11-20', 7822918, '1.1.1', ['Third eye on doors, furniture and the real estate tablet', 'The tablet only plays its animation when it opens']],
-    ['2026-11-20', 7822917, '1.1.1', ['Third eye on cars, parts and the workshop', 'The tablet only plays its animation when it opens', 'Cars that only exist on one player\'s screen are skipped']],
     ['2026-11-20', 7822916, '1.1.1', ['Third eye on cars', 'The cursor can never get stuck if a minigame fails to load']],
     ['2026-11-20', 7822918, '1.1.0', ['Real estate MDT for the estate agent job', 'Police can breach homes with a warrant', 'See-through preview when placing furniture', 'Viewings you can walk out of']],
-    ['2026-11-20', 7822917, '1.1.0', ['Workshop MDT: jobs, invoices, calls and staff in one tablet']],
     ['2026-11-20', 7822916, '1.1.0', ['L locks and unlocks cars you own', 'New hotwire and lockpick minigames', 'Driving hints for new players']],
     ['2026-11-20', 7822915, '1.1.0', ['A different minigame for every robbery: safe cracking, thermite, drilling and hacking', 'Slower, fairer robberies that give police time to respond', 'New UI', 'The cursor can never get stuck if a minigame fails to load']],
     ['2026-11-20', 7822519, '1.4.1', ['New Northgate mark in the panel and on the staff website']],
@@ -160,33 +666,7 @@ window.NG_DATA = {
   ],
   roadmap: [
     ['In progress', 'EMS / Ambulance job', 'Revive, heal and treat injuries, hospital check-in, stretchers and medic bills.'],
-    ['Planned', 'Gangs and turf', 'Gangs created in game, territories, capturing turf, gang stash and money.'],
     ['Planned', 'Multicharacter and spawn', 'Character select with a 3D preview and spawn points.'],
     ['Planned', 'Businesses and restaurants', 'Owned shops placed in game, cooking and crafting, staff, stock and orders.'],
-  ],
-
-  // Scripts that are finished but not on Tebex yet. They show as "Coming soon" cards
-  // (no price, no Add to cart). The ids are placeholders: when one goes on Tebex,
-  // move its details into products under its real Tebex id and delete it here.
-  upcoming: [
-    { id: 9100001, name: 'Northgate Builder', d: {
-      covers: ['assets/covers/builder.jpg', 'assets/covers/builder-sq.jpg'], key: 'builder', resource: 'ng_builder', icon: 'grid', cat: 'server',
-      frameworks: ['QBCore', 'Qbox', 'ESX'], headline: 'Build interiors in game.',
-      intro: 'Place props and build interiors in game with a full gizmo, snapping and thumbnails. No code needed.' } },
-    { id: 9100002, name: 'Northgate Fuel', d: {
-      covers: ['assets/covers/fuel.jpg', 'assets/covers/fuel-sq.jpg'], key: 'fuel', resource: 'ng_fuel', icon: 'gauge', cat: 'jobs',
-      frameworks: ['QBCore', 'Qbox', 'ESX'], headline: 'Fuel stations players can own.',
-      intro: 'Fuel stations players can own, with fuel runs to restock, jerry cans and police alerts for drive-offs.',
-      links: [[7822914, 'Drive-offs land on the Northgate Police dispatch board']] } },
-    { id: 9100003, name: 'Northgate Boosting', d: {
-      covers: ['assets/covers/boosting.jpg', 'assets/covers/boosting-sq.jpg'], key: 'boosting', resource: 'ng_boosting', icon: 'car', cat: 'crime',
-      frameworks: ['QBCore', 'Qbox', 'ESX'], headline: 'Vehicle boosting contracts.',
-      intro: 'Vehicle boosting contracts on a tablet, with hacking minigames, tiers and police alerts.',
-      links: [[7822914, 'Thefts land on the Northgate Police dispatch board'], [9100004, 'Works with Northgate Organisations']] } },
-    { id: 9100004, name: 'Northgate Organisations', d: {
-      covers: ['assets/covers/orgs.jpg', 'assets/covers/orgs-sq.jpg'], key: 'orgs', resource: 'ng_orgs', icon: 'crown', cat: 'crime',
-      frameworks: ['QBCore', 'Qbox', 'ESX'], headline: 'Criminal organisations.',
-      intro: 'Criminal organisations with ranks, territory, a shared stash and XP from jobs.',
-      links: [[9100003, 'Works with Northgate Boosting']] } },
   ],
 };
