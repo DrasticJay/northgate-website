@@ -302,8 +302,10 @@ window.NG_DATA = {
       Escrow: 'Config, locales and bridges open',
       Delivery: 'Instant via the Cfx.re Portal',
     },
-    ensure: 'ensure ox_lib\nensure oxmysql\nensure ox_doorlock   # optional, for doors\nensure ng_builder',
-    install: [true, 'Give yourself the Admin level by ACE, job or group, then follow the README in the download to start your first project.'],
+    commands: [['/builder', 'F10', 'Open or close the builder'], ['Fly', 'W A S D, Q / E', 'Fly; down and up (hold Shift for faster, Alt for fine moves)'], ['Look around', 'Right mouse', 'Drag to look around'], ['Tools', '1 to 6', 'Select, Place, Brush, Hide, Lights, Doors'], ['Move / Turn', 'G / R', 'Arrows or rings on the selection'], ['Box select', 'Ctrl + drag', 'Select up to 100 objects'], ['Nudge', 'Arrow keys, Page Up / Down', 'Nudge the selection'], ['Undo / redo', 'Ctrl + Z / Ctrl + Y', 'Undo and redo, 100 steps'], ['Duplicate', 'Ctrl + D', 'Duplicate the selection'], ['Drop to ground', 'F', 'Drop the selection to the ground'], ['Grid snap', 'X', 'Grid snap on or off'], ['Delete', 'Delete', 'Delete the selection'], ['Maps panel', 'M', 'Open the maps panel'], ['Help', 'H', 'Getting started box']],
+    ensure: 'ensure ox_lib\nensure oxmysql\nensure ox_doorlock   # optional, for doors\nensure ng_builder\nadd_ace group.admin ngbuilder.admin allow',
+    install: [false, 'Press F10 or type /builder. A project called General with a map called First map is ready, so you can build straight away.'],
+    sqlNote: 'No SQL to run: the tables are made on first start.',
     faq: [['Can several people build at once?', 'Yes. Locking stops builders overwriting each other.'], ['Does it need a framework?', 'No. It runs standalone, or with QBCore, Qbox or ESX.']],
   },
 
