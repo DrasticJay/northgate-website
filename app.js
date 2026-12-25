@@ -988,9 +988,9 @@ async function discordCount() {
 }
 
 // ------------------------------------------------------------------ page motion and widgets
-let io = null, spyIO = null, barIO = null;
+let io = null, spyIO = null;
 function mount() {
-  if (io) io.disconnect(); if (spyIO) spyIO.disconnect(); if (barIO) barIO.disconnect();
+  if (io) io.disconnect(); if (spyIO) spyIO.disconnect();
   document.body.classList.remove('hasbar');
   // fade and slide up on scroll
   const rv = $$('.rv');
@@ -1017,12 +1017,17 @@ function mount() {
     }), { rootMargin: '-35% 0px -60% 0px' });
     secs.forEach(s => spyIO.observe(s));
   }
-  const acts = $('#buyActs'), bar = $('#bbar');
-  if (acts && bar) {
-    barIO = new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.top < 0; document.body.classList.toggle('hasbar', on); shown(bar, on); });
-    barIO.observe(acts);
-  }
+  barCheck();
 }
+// The sticky buy bar shows once the buy buttons have scrolled up out of view
+let barRaf = 0;
+function barCheck() {
+  barRaf = 0;
+  const acts = $('#buyActs'), bar = $('#bbar');
+  const on = !!(acts && bar && acts.getBoundingClientRect().bottom < 0);
+  if (document.body.classList.contains('hasbar') !== on) { document.body.classList.toggle('hasbar', on); if (bar) shown(bar, on); }
+}
+addEventListener('scroll', () => { if (!barRaf) barRaf = requestAnimationFrame(barCheck); }, { passive: true });
 
 // ------------------------------------------------------------------ router
 function route() {
