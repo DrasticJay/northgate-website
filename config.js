@@ -44,7 +44,7 @@ window.NG_CONFIG = {
 
   // Pictures of each script's UI in assets/shots: [file name start, how many]
   // e.g. ['police', 9] means assets/shots/police-1.webp ... police-9.webp (transparent, 1600x900, plus -800 copies)
-  shots: { 7822914: ['police', 9] },
+  shots: { 7822914: ['police', 9], 7814841: ['hud', 10], 7817100: ['garages', 8], 7822475: ['vehicleshop', 7], 7822915: ['robberies', 7], 7822916: ['keys', 3], 7822917: ['mechanic', 6], 7822918: ['housing', 8], 7910241: ['builder', 8] },
 
   // Reviews. ONLY real ones from people who agreed to share them. The section stays hidden while this is empty.
   // Example: { name: 'Sam', script: 'Northgate Police', text: 'Set up in ten minutes.', stars: 5, date: '2027-01-04' },
