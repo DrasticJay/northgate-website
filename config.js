@@ -43,7 +43,7 @@ window.NG_CONFIG = {
   trailers: {},
 
   // Pictures of each script's UI in assets/shots: [file name start, how many]
-  // e.g. ['police', 9] means assets/shots/police-1.jpg ... police-9.jpg
+  // e.g. ['police', 9] means assets/shots/police-1.webp ... police-9.webp (transparent, 1600x900, plus -800 copies)
   shots: { 7822914: ['police', 9] },
 
   // Reviews. ONLY real ones from people who agreed to share them. The section stays hidden while this is empty.

@@ -475,7 +475,7 @@ function heroHtml() {
         ${C.heroVideo && !reduced ? `<video autoplay muted loop playsinline preload="metadata" src="${esc(C.heroVideo)}"></video>` : `
         <div class="fr f1"><img src="${esc(c8(7910250))}" alt="" width="800" height="450"></div>
         <div class="fr f2"><img src="${esc(c8(7822917))}" alt="" width="800" height="450"></div>
-        <div class="fr f0"><img src="${sh ? `assets/shots/${sh[0]}-1-800.jpg` : esc(c8(7822914))}" alt="" width="800" height="450" fetchpriority="high"></div>`}
+        <div class="fr f0"><img src="${sh ? `assets/shots/${sh[0]}-1-800.webp` : esc(c8(7822914))}" alt="" width="800" height="450" fetchpriority="high"></div>`}
       </div>
     </div>
   </section>`;
@@ -604,7 +604,7 @@ function viewStore(group) {
 function code(label, txt) {
   return `<div class="codeb"><div class="hd"><span>${esc(label)}</span><button data-copy="${esc(txt)}" aria-label="Copy ${esc(label)}">${ic('copy', 14, 2)} Copy</button></div><pre><code>${esc(txt)}</code></pre></div>`;
 }
-const shotsOf = id => { const s = (C.shots || {})[id]; return s ? Array.from({ length: s[1] }, (_, i) => `assets/shots/${s[0]}-${i + 1}.jpg`) : []; };
+const shotsOf = id => { const s = (C.shots || {})[id]; return s ? Array.from({ length: s[1] }, (_, i) => `assets/shots/${s[0]}-${i + 1}.webp`) : []; };
 // Gallery: trailer first, then the 16:9 cover, the UI pictures, then any extra Tebex pictures
 let GAL = [], gi = 0;
 function gallery(p) {
@@ -612,7 +612,7 @@ function gallery(p) {
   const g = [];
   if (yt && /^[A-Za-z0-9_-]{6,20}$/.test(yt)) g.push({ yt, thumb: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` });
   g.push({ src: cov(p), small: cov8(p) });
-  shotsOf(p.id).forEach(s => g.push({ src: s, small: s.replace(/\.jpg$/, '-800.jpg') }));
+  shotsOf(p.id).forEach(s => g.push({ src: s, small: s.replace(/\.webp$/, '-800.webp') }));
   (p.media || []).filter(m => m && m.url && !m.primary && m.type !== 'video').forEach(m => g.push({ src: m.url, small: m.url }));
   return g;
 }
@@ -660,7 +660,7 @@ function uiCard(p, r) {
 }
 function rowPic(p, r, i) {
   if (!r[4] && i % 2 === 0) { const x = [88, 84, 92][(i / 2) % 3], z = [2.4, 2.1, 2.7][(i / 2) % 3]; return `<div class="rpic crop rv" aria-hidden="true" style="--x:${x}%;--s:${z}"><img src="${esc(cov8(p))}" alt="" width="800" height="450" loading="lazy"></div>`; }
-  if (r[4]) return `<button class="rpic rv" data-zoom="assets/shots/${esc(r[4])}" aria-label="View ${esc(r[1].toLowerCase())} larger"><img src="assets/shots/${esc(r[4].replace(/\.jpg$/, '-800.jpg'))}" srcset="assets/shots/${esc(r[4].replace(/\.jpg$/, '-800.jpg'))} 800w, assets/shots/${esc(r[4])} 1600w" sizes="(min-width: 900px) 600px, 100vw" alt="${esc(p.name)}: ${esc(r[1].toLowerCase())}" width="1600" height="900" loading="lazy"></button>`;
+  if (r[4]) return `<button class="rpic rv" data-zoom="assets/shots/${esc(r[4])}" aria-label="View ${esc(r[1].toLowerCase())} larger"><img src="assets/shots/${esc(r[4].replace(/\.webp$/, '-800.webp'))}" srcset="assets/shots/${esc(r[4].replace(/\.webp$/, '-800.webp'))} 800w, assets/shots/${esc(r[4])} 1600w" sizes="(min-width: 900px) 600px, 100vw" alt="${esc(p.name)}: ${esc(r[1].toLowerCase())}" width="1600" height="900" loading="lazy"></button>`;
   return uiCard(p, r);
 }
 const GEN_FAQ = [
