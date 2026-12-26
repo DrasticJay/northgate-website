@@ -4,7 +4,7 @@ window.NG_CONFIG = {
   // This one is meant to be public. Never put the Private Key here.
   token: '15byo-8eb64a6d658e12fc368fe8e36f7cc35f4164baa0',
   // Discord invite. Use one that never expires: the member count in the nav is read from it.
-  discord: 'https://discord.gg/EpKXt5kd6E',
+  discord: 'https://discord.gg/GmxkGzYWeh',
   youtube: '',            // your YouTube channel link, e.g. 'https://www.youtube.com/@northgate'. Empty hides the icon.
   currency: 'GBP',
 
